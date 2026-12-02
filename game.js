@@ -23,12 +23,25 @@ const PIECES = {
   pent_n: [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]],
   pent_y: [[0, 1], [1, 0], [1, 1], [2, 1], [3, 1]],
   pent_f: [[0, 1], [0, 2], [1, 0], [1, 1], [2, 1]],
+  hex_o: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]],
+  hex_c: [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0], [2, 1]],
+  hex_s: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]],
+  hept_h: [[0, 0], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 2]],
+  hept_e: [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0], [2, 1], [2, 2]],
 };
-// Bigger pieces are more common so territory grows at a decent pace.
-const PIECE_WEIGHTS = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4 };
-const WALL = [[0, 0], [0, 1], [0, 2]];
+const PIECE_WEIGHTS = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 2, 7: 1 };
+
+// Special squares. Surround one on all four sides with your own land to claim it.
+const SPECIALS = {
+  ticket: { label: 'Swap ticket', perArea: 1 / 100 },
+  stone: { label: 'Stone', perArea: 1 / 100 },
+  knife: { label: 'Knife', perArea: 1 / 130 },
+  gem: { label: 'Gem', perArea: 1 / 200, min: 2 },
+};
+const QUEUE_VIEW = 5;
 
 const COLORS = ['#e4572e', '#2e86de', '#17a589', '#f1c40f', '#9b59b6', '#ec5f9c'];
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 function normalize(cells) {
   const minR = Math.min(...cells.map((c) => c[0]));
@@ -53,7 +66,6 @@ function orientations(shape) {
 }
 const ORIENT = {};
 for (const [name, shape] of Object.entries(PIECES)) ORIENT[name] = orientations(shape);
-const WALL_ORIENT = orientations(WALL);
 
 function mulberry32(seed) {
   return function () {
@@ -64,55 +76,69 @@ function mulberry32(seed) {
   };
 }
 
+// Points for your largest square: 5x5 is par.
+const squarePoints = (side) => side - 5;
+
 class Game {
   constructor(playerList, opts = {}) {
     this.size = opts.size || 20;
-    this.totalRounds = opts.rounds || 14;
+    this.totalRounds = opts.rounds || 9;
     this.rng = mulberry32(opts.seed ?? Math.floor(Math.random() * 2 ** 31));
-    this.players = playerList.map(({ id, name }, i) => ({ id, name, idx: i, color: COLORS[i], walls: 0, cells: 0, passes: 0 }));
-    // board: 0 empty, 1..n player index+1, -1 wall
+    this.players = playerList.map(({ id, name }, i) => ({
+      id, name, idx: i, color: COLORS[i], cells: 0,
+      tickets: 1, stones: 0, knives: 0, gems: 0,
+    }));
+    // board: 0 empty, 1..n player index+1, -1 stone
     this.board = Array.from({ length: this.size }, () => new Array(this.size).fill(0));
-    this.stars = new Set();
+    this.specials = new Map(); // "r,c" -> type
+    this.queue = [];
     this.round = 1;
     this.order = [];
     this.turnPos = 0;
-    this.offer = [];
     this.finished = false;
     this.log = [];
     this.lastMove = null;
     this._placeSeeds();
-    this._placeStars();
+    this._placeSpecials();
     this._startRound();
   }
 
   _placeSeeds() {
     const n = this.players.length;
     const mid = (this.size - 1) / 2;
-    const rad = this.size * 0.36;
+    const rad = this.size * 0.34;
     const off = this.rng() * Math.PI * 2;
     this.players.forEach((p, i) => {
       const a = off + (i / n) * Math.PI * 2;
       const r = Math.round(mid + rad * Math.sin(a));
       const c = Math.round(mid + rad * Math.cos(a));
-      this._claim(p, [[r, c]]);
+      this.board[r][c] = p.idx + 1;
+      p.cells = 1;
     });
   }
 
-  _placeStars() {
-    const want = Math.round((this.size * this.size) / 45);
-    let tries = 0;
-    while (this.stars.size < want && tries++ < 5000) {
-      const r = Math.floor(this.rng() * this.size);
-      const c = Math.floor(this.rng() * this.size);
-      if (this.board[r][c] !== 0) continue;
-      let near = false;
-      for (let dr = -3; dr <= 3 && !near; dr++)
-        for (let dc = -3; dc <= 3 && !near; dc++) {
-          const rr = r + dr, cc = c + dc;
-          if (this._in(rr, cc) && this.board[rr][cc] > 0) near = true;
-          if (this.stars.has(`${rr},${cc}`) && Math.abs(dr) + Math.abs(dc) < 3) near = true;
-        }
-      if (!near) this.stars.add(`${r},${c}`);
+  _placeSpecials() {
+    const area = this.size * this.size;
+    for (const [type, def] of Object.entries(SPECIALS)) {
+      const want = Math.max(def.min || 1, Math.round(area * def.perArea));
+      let placed = 0, tries = 0;
+      while (placed < want && tries++ < 5000) {
+        // Never on the edge, so every special can be surrounded on four sides.
+        const r = 1 + Math.floor(this.rng() * (this.size - 2));
+        const c = 1 + Math.floor(this.rng() * (this.size - 2));
+        if (this.board[r][c] !== 0 || this.specials.has(`${r},${c}`)) continue;
+        let bad = false;
+        for (let dr = -3; dr <= 3 && !bad; dr++)
+          for (let dc = -3; dc <= 3 && !bad; dc++) {
+            const rr = r + dr, cc = c + dc;
+            if (!this._in(rr, cc)) continue;
+            if (this.board[rr][cc] > 0 && Math.abs(dr) + Math.abs(dc) < 4) bad = true;
+            if (this.specials.has(`${rr},${cc}`) && Math.abs(dr) + Math.abs(dc) < 4) bad = true;
+          }
+        if (bad) continue;
+        this.specials.set(`${r},${c}`, type);
+        placed++;
+      }
     }
   }
 
@@ -127,15 +153,17 @@ class Game {
     return names[names.length - 1];
   }
 
+  _fillQueue() {
+    while (this.queue.length < QUEUE_VIEW + 1) this.queue.push(this._pickPiece());
+  }
+
   _startRound() {
     const n = this.players.length;
     const first = (this.round - 1) % n;
     this.order = Array.from({ length: n }, (_, i) => (first + i) % n);
     this.turnPos = 0;
-    const offer = new Set();
-    while (offer.size < 3) offer.add(this._pickPiece());
-    this.offer = [...offer];
     this.roundPlaced = 0;
+    this._fillQueue();
     this._skipStuck();
   }
 
@@ -145,13 +173,9 @@ class Game {
 
   _in(r, c) { return r >= 0 && c >= 0 && r < this.size && c < this.size; }
 
-  _claim(p, cells) {
-    for (const [r, c] of cells) {
-      this.board[r][c] = p.idx + 1;
-      p.cells++;
-      const k = `${r},${c}`;
-      if (this.stars.has(k)) { this.stars.delete(k); p.walls++; this.log.push(`${p.name} claimed a beacon and gained a wall`); }
-    }
+  // Which queue slots this player may take right now.
+  choices(p) {
+    return p.tickets > 0 ? this.queue.slice(0, QUEUE_VIEW).map((_, i) => i) : [0];
   }
 
   // Returns null if legal, otherwise an error string.
@@ -160,16 +184,17 @@ class Game {
     const own = p.idx + 1;
     for (const [r, c] of cells) {
       if (!this._in(r, c)) return 'Out of bounds';
+      if (this.specials.has(`${r},${c}`)) return 'Special squares must be surrounded, not covered';
       if (this.board[r][c] !== 0) return 'Cell is taken';
-      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [dr, dc] of DIRS) {
         const rr = r + dr, cc = c + dc;
         if (!this._in(rr, cc)) continue;
         const v = this.board[rr][cc];
         if (v === own) touchesOwn = true;
-        else if (v > 0) return 'Cannot touch another player\'s territory';
+        else if (v > 0) return 'Cannot touch another player\'s land';
       }
     }
-    return touchesOwn ? null : 'Must touch your own territory';
+    return touchesOwn ? null : 'Must touch your own land';
   }
 
   _matchesShape(cells, orients) {
@@ -179,23 +204,24 @@ class Game {
     return orients.some((o) => key(o) === k);
   }
 
-  hasAnyMove(p) {
-    for (const name of this.offer)
-      for (const o of ORIENT[name])
-        for (let r = 0; r < this.size; r++)
-          for (let c = 0; c < this.size; c++) {
-            const cells = o.map(([dr, dc]) => [r + dr, c + dc]);
-            if (!this.checkPlacement(p, cells)) return true;
-          }
+  canPlace(p, name) {
+    for (const o of ORIENT[name])
+      for (let r = 0; r < this.size; r++)
+        for (let c = 0; c < this.size; c++)
+          if (!this.checkPlacement(p, o.map(([dr, dc]) => [r + dr, c + dc]))) return true;
     return false;
   }
 
+  hasAnyMove(p) {
+    return this.choices(p).some((i) => this.canPlace(p, this.queue[i]));
+  }
+
   _skipStuck() {
-    // Auto-pass players with no legal move.
+    // Auto-pass players who can't place and have no stone or knife to use.
     let guard = 0;
-    while (!this.finished && guard++ < 20) {
+    while (!this.finished && guard++ < 50) {
       const p = this.current;
-      if (this.hasAnyMove(p)) return;
+      if (this.hasAnyMove(p) || p.stones > 0 || p.knives > 0) return;
       this.log.push(`${p.name} had no legal move and passed`);
       this._advance(false);
     }
@@ -210,39 +236,99 @@ class Game {
       this._startRound();
       return;
     }
+    this._fillQueue();
     this._skipStuck();
   }
 
-  place(playerId, pieceName, cells) {
+  _claimSpecials(p) {
+    const own = p.idx + 1;
+    for (const [k, type] of [...this.specials]) {
+      const [r, c] = k.split(',').map(Number);
+      if (!DIRS.every(([dr, dc]) => this._in(r + dr, c + dc) && this.board[r + dr][c + dc] === own)) continue;
+      this.specials.delete(k);
+      this.board[r][c] = own;
+      p.cells++;
+      if (type === 'ticket') p.tickets++;
+      if (type === 'stone') p.stones++;
+      if (type === 'knife') p.knives++;
+      if (type === 'gem') p.gems++;
+      this.log.push(`${p.name} surrounded a ${SPECIALS[type].label.toLowerCase()}`);
+    }
+  }
+
+  place(playerId, slot, cells) {
     const p = this.current;
     if (!p || p.id !== playerId) return 'Not your turn';
-    if (!this.offer.includes(pieceName)) return 'That piece is not on offer';
-    if (!this._matchesShape(cells, ORIENT[pieceName])) return 'Shape does not match the piece';
+    if (!Number.isInteger(slot) || !this.choices(p).includes(slot)) return slot > 0 ? 'You need a swap ticket to take a later tile' : 'Invalid tile';
+    const name = this.queue[slot];
+    if (!this._matchesShape(cells, ORIENT[name])) return 'Shape does not match the tile';
     const err = this.checkPlacement(p, cells);
     if (err) return err;
-    this._claim(p, cells);
+    for (const [r, c] of cells) this.board[r][c] = p.idx + 1;
+    p.cells += cells.length;
+    this.queue.splice(slot, 1);
+    if (slot > 0) { p.tickets--; this.log.push(`${p.name} used a swap ticket`); }
     this.lastMove = { player: p.idx, cells };
-    this.log.push(`${p.name} placed a ${cells.length}-block piece`);
+    this.log.push(`${p.name} placed a ${cells.length}-cell tile`);
+    this._claimSpecials(p);
     this._advance(true);
     return null;
   }
 
-  placeWall(playerId, cells) {
+  _validCell(cell) {
+    return Array.isArray(cell) && cell.length === 2 && cell.every(Number.isInteger) && this._in(cell[0], cell[1]);
+  }
+
+  // Free actions: don't end the turn.
+  useStone(playerId, cell) {
     const p = this.current;
     if (!p || p.id !== playerId) return 'Not your turn';
-    if (p.walls < 1) return 'No walls left';
-    if (!this._matchesShape(cells, WALL_ORIENT)) return 'A wall is 3 cells in a straight line';
-    for (const [r, c] of cells) {
-      if (!this._in(r, c)) return 'Out of bounds';
-      if (this.board[r][c] !== 0) return 'Cell is taken';
-    }
-    for (const [r, c] of cells) { this.board[r][c] = -1; this.stars.delete(`${r},${c}`); }
-    p.walls--;
-    this.lastMove = { player: p.idx, cells, wall: true };
-    this.log.push(`${p.name} built a wall`);
-    // A wall is a free action; but the player might now be stuck.
-    if (!this.hasAnyMove(p)) { this.log.push(`${p.name} has no legal move and passed`); this._advance(false); }
+    if (p.stones < 1) return 'You have no stones';
+    if (!this._validCell(cell)) return 'Invalid cell';
+    const [r, c] = cell;
+    if (this.board[r][c] !== 0 || this.specials.has(`${r},${c}`)) return 'Stones go on empty squares';
+    this.board[r][c] = -1;
+    p.stones--;
+    this.lastMove = { player: p.idx, cells: [cell] };
+    this.log.push(`${p.name} dropped a stone`);
+    this._afterFreeAction(p);
     return null;
+  }
+
+  removeStone(playerId, cell) {
+    const p = this.current;
+    if (!p || p.id !== playerId) return 'Not your turn';
+    if (p.tickets < 1) return 'Breaking a stone costs a swap ticket';
+    if (!this._validCell(cell) || this.board[cell[0]][cell[1]] !== -1) return 'That is not a stone';
+    this.board[cell[0]][cell[1]] = 0;
+    p.tickets--;
+    this.log.push(`${p.name} broke a stone with a swap ticket`);
+    return null;
+  }
+
+  useKnife(playerId, cell) {
+    const p = this.current;
+    if (!p || p.id !== playerId) return 'Not your turn';
+    if (p.knives < 1) return 'You have no knives';
+    if (!this._validCell(cell)) return 'Invalid cell';
+    const [r, c] = cell;
+    const v = this.board[r][c];
+    if (v <= 0 || v === p.idx + 1) return 'Cut a square of a rival\'s land';
+    const victim = this.players[v - 1];
+    this.board[r][c] = 0;
+    victim.cells--;
+    p.knives--;
+    this.lastMove = { player: p.idx, cells: [cell] };
+    this.log.push(`${p.name} cut a square from ${victim.name}`);
+    this._afterFreeAction(p);
+    return null;
+  }
+
+  _afterFreeAction(p) {
+    if (!this.hasAnyMove(p) && p.stones < 1 && p.knives < 1) {
+      this.log.push(`${p.name} has no legal move and passed`);
+      this._advance(false);
+    }
   }
 
   pass(playerId) {
@@ -267,9 +353,16 @@ class Game {
   }
 
   scores() {
-    return this.players
-      .map((p) => ({ name: p.name, idx: p.idx, ...this.largestSquare(p.idx), cells: p.cells }))
-      .sort((a, b) => b.side - a.side || b.cells - a.cells);
+    const rows = this.players.map((p) => {
+      const sq = this.largestSquare(p.idx);
+      return { name: p.name, idx: p.idx, side: sq.side, at: sq.at, cells: p.cells, gems: p.gems, squarePts: squarePoints(sq.side), crown: 0 };
+    });
+    // Crown bonus: 3 points to the biggest square, split if tied, none if 4+ tie.
+    const best = Math.max(...rows.map((r) => r.side));
+    const leaders = rows.filter((r) => r.side === best);
+    if (leaders.length < 4) for (const r of leaders) r.crown = Math.floor(3 / leaders.length);
+    for (const r of rows) r.total = r.squarePts + r.gems + r.crown;
+    return rows.sort((a, b) => b.total - a.total || b.side - a.side || b.cells - a.cells);
   }
 
   finish() {
@@ -281,16 +374,19 @@ class Game {
     return {
       size: this.size,
       board: this.board,
-      stars: [...this.stars],
+      specials: [...this.specials].map(([k, type]) => [...k.split(',').map(Number), type]),
       round: this.round,
       totalRounds: this.totalRounds,
-      offer: this.offer.map((n) => ({ name: n, cells: PIECES[n] })),
+      queue: this.queue.slice(0, QUEUE_VIEW).map((n) => ({ name: n, cells: PIECES[n] })),
       current: this.current ? this.current.idx : null,
-      players: this.players.map((p) => ({ idx: p.idx, name: p.name, color: p.color, walls: p.walls, cells: p.cells })),
+      players: this.players.map((p) => ({
+        idx: p.idx, name: p.name, color: p.color, cells: p.cells,
+        tickets: p.tickets, stones: p.stones, knives: p.knives, gems: p.gems,
+      })),
       scores: this.scores(),
       finished: this.finished,
       lastMove: this.lastMove,
-      log: this.log.slice(-8),
+      log: this.log.slice(-10),
     };
   }
 }

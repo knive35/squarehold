@@ -7,7 +7,7 @@ const { Server } = require('socket.io');
 const { Game } = require('./game');
 
 const PORT = process.env.PORT || 3000;
-const TURN_SECONDS = 60;
+const TURN_SECONDS = 90;
 const MAX_PLAYERS = 6;
 
 const app = express();
@@ -83,7 +83,7 @@ io.on('connection', (socket) => {
   socket.on('create', ({ name }) => {
     if (room) return;
     const code = newCode();
-    room = { code, players: [], hostId: null, game: null, settings: { size: 20, rounds: 14 }, timer: null, turnEndsAt: null };
+    room = { code, players: [], hostId: null, game: null, settings: { size: 20, rounds: 9 }, timer: null, turnEndsAt: null };
     rooms.set(code, room);
     player = { id: crypto.randomUUID(), name: cleanName(name), socketId: socket.id };
     room.players.push(player);
@@ -115,7 +115,7 @@ io.on('connection', (socket) => {
   socket.on('settings', ({ size, rounds }) => {
     if (!room || room.hostId !== player.id || room.game) return;
     if ([14, 20, 26, 30].includes(size)) room.settings.size = size;
-    if (Number.isInteger(rounds) && rounds >= 6 && rounds <= 30) room.settings.rounds = rounds;
+    if (Number.isInteger(rounds) && rounds >= 5 && rounds <= 30) room.settings.rounds = rounds;
     broadcast(room);
   });
 
@@ -127,23 +127,26 @@ io.on('connection', (socket) => {
     afterMove(room);
   });
 
-  socket.on('place', ({ piece, cells }) => {
+  socket.on('place', ({ slot, cells }) => {
     if (!room || !room.game) return;
-    const err = room.game.place(player.id, piece, cells);
+    const err = room.game.place(player.id, slot, cells);
     if (err) return fail(err);
     afterMove(room);
   });
 
-  socket.on('wall', ({ cells }) => {
+  // Free actions (stone, break stone, knife) don't end the turn.
+  const free = (fn) => (msg) => {
     if (!room || !room.game) return;
     const g = room.game;
     const before = `${g.round}:${g.turnPos}`;
-    const err = g.placeWall(player.id, cells);
+    const err = fn(g, msg || {});
     if (err) return fail(err);
-    // A wall doesn't end the turn, so keep the timer unless the turn moved on.
     if (`${g.round}:${g.turnPos}` !== before) resetTimer(room);
     broadcast(room);
-  });
+  };
+  socket.on('stone', free((g, { cell }) => g.useStone(player.id, cell)));
+  socket.on('breakStone', free((g, { cell }) => g.removeStone(player.id, cell)));
+  socket.on('knife', free((g, { cell }) => g.useKnife(player.id, cell)));
 
   socket.on('pass', () => {
     if (!room || !room.game) return;

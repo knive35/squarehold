@@ -31,7 +31,7 @@ body { min-height: 100vh; }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
 .brand { font-weight: 700; font-size: 20px; display: flex; gap: 10px; align-items: center; letter-spacing: .02em; }
 .logo { width: 22px; height: 22px; background: conic-gradient(#e4572e 0 25%, #2e86de 0 50%, #17a589 0 75%, #f1c40f 0); border-radius: 4px; }
-.room-tag { font-weight: 600; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
+.room-tag { white-space: nowrap; font-size: 14px; font-weight: 600; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
 main { padding: 0 16px 40px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
 .narrow { max-width: 460px; margin: 20px auto; }
@@ -92,3 +92,41 @@ canvas#board { display: block; touch-action: none; border-radius: 10px; max-widt
   .game { grid-template-columns: 1fr; }
   main { padding: 0 12px 30px; }
 }
+
+/* item icons (shared paths with app.js) */
+.ic { width: 22px; height: 22px; flex: none; display: inline-block; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.ic-ticket { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z' fill='%23c98a1b'/></svg>"); }
+.ic-stone { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 15c0-4 3.5-8 8-8s8 3 8 7-3.5 5-8 5-8-1-8-4z' fill='%237d776c'/></svg>"); }
+.ic-knife { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 21l3-3 1.5 1.5-3 3zM6.5 17.5L18 3c2.5 2.5 1.5 7-3 10.5l-7 5.5z' fill='%23b03a2e'/></svg>"); }
+.ic-gem { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 4h12l4 6-10 11L2 10z' fill='%237d4cc2'/></svg>"); }
+
+.pill { padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+.top .row { gap: 8px; }
+.queue { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 6px; align-items: stretch; }
+.queue button { padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 62px; position: relative; }
+.queue button.sel { border: 2px solid var(--ink); }
+.queue button.locked { opacity: .45; }
+.queue button .lbl { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.queue canvas { max-width: 100%; }
+.hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; min-height: 1em; }
+.items { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 14px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.item b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.item.static { color: var(--ink); font-weight: 600; }
+.item.active { outline: 2px solid var(--ink); }
+.rules-dialog { max-width: 640px; width: calc(100% - 32px); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); }
+.rules-dialog::backdrop { background: rgba(0,0,0,.45); }
+.rules-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+.rules-head h2 { margin: 0; }
+.rules-body { padding: 4px 20px 20px; font-size: 15px; line-height: 1.5; }
+.rules-body li { margin: 4px 0; }
+.legend { display: grid; gap: 10px; margin: 10px 0; }
+.legend > div { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.legend .ic { width: 28px; height: 28px; margin-top: 2px; }
+.final { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.final th, .final td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+.final th:first-child, .final td:first-child { text-align: left; }
+.scores .pts { font-size: 12px; color: var(--muted); text-align: right; }
+.scores .right { margin-left: auto; text-align: right; }
+
+@media (max-width: 480px) { .top { padding: 12px 14px; } .brand { font-size: 18px; } }

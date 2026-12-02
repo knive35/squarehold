@@ -11,14 +11,17 @@
 <body>
 <header class="top">
   <div class="brand"><span class="logo"></span>Squarehold</div>
-  <div id="roomTag" class="room-tag hidden"></div>
+  <div class="row">
+    <div id="roomTag" class="room-tag hidden"></div>
+    <button id="rulesBtn" class="pill">Rulebook</button>
+  </div>
 </header>
 
 <main>
   <!-- Home -->
   <section id="home" class="screen card narrow">
     <h1>Claim the land. Build the biggest square.</h1>
-    <p class="muted">A territory game for 2 to 6 players. Grow your land one piece at a time, never touch a rival, and finish with the largest solid square.</p>
+    <p class="muted">A territory game for 2 to 6 players. Grow your land one tile at a time, never touch a rival, grab the special squares, and finish with the largest solid square.</p>
     <label>Your name <input id="nameInput" maxlength="16" placeholder="e.g. Kamesh" autocomplete="off"></label>
     <button id="createBtn" class="primary">Create a room</button>
     <div class="or">or join a friend</div>
@@ -26,17 +29,7 @@
       <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
       <button id="joinBtn">Join</button>
     </div>
-    <details class="rules">
-      <summary>How to play</summary>
-      <ul>
-        <li>Everyone starts with one square of land somewhere on the map.</li>
-        <li>Each round, three pieces are offered. On your turn, pick one, rotate or flip it, and place it.</li>
-        <li>Your piece must touch your own land along an edge, and may never touch another player's land along an edge. Corners are fine.</li>
-        <li>Grab a <b>beacon</b> ◆ to earn a wall: a 3-cell barrier you can drop on any empty cells to block rivals. Building a wall doesn't use up your turn.</li>
-        <li>If you can't place any piece, you pass. Turns last 60 seconds.</li>
-        <li>After the last round, the player with the <b>largest solid square</b> of their own land wins. Ties go to whoever has more land.</li>
-      </ul>
-    </details>
+    <button class="link" data-open-rules>Read the rulebook</button>
   </section>
 
   <!-- Lobby -->
@@ -51,7 +44,7 @@
         <select id="sizeSel"><option value="14">14 × 14</option><option value="20" selected>20 × 20</option><option value="26">26 × 26</option><option value="30">30 × 30</option></select>
       </label>
       <label>Rounds
-        <select id="roundsSel"><option>8</option><option>10</option><option>12</option><option selected>14</option><option>18</option><option>24</option></select>
+        <select id="roundsSel"><option>6</option><option selected>9</option><option>12</option><option>15</option><option>20</option></select>
       </label>
     </div>
     <button id="startBtn" class="primary">Start game</button>
@@ -72,13 +65,20 @@
       <aside class="side">
         <div class="card">
           <div class="row between"><b id="roundLabel"></b><span id="timer" class="timer"></span></div>
-          <h3>Pieces this round</h3>
-          <div id="offer" class="offer"></div>
+          <h3>Tile line</h3>
+          <div id="queue" class="queue"></div>
+          <p id="queueHint" class="hint"></p>
           <div class="row tools">
             <button id="rotBtn" title="Rotate (R)">⟳ Rotate</button>
             <button id="flipBtn" title="Flip (F)">⇋ Flip</button>
-            <button id="wallBtn" title="Wall (W)">▬ Wall <span id="wallCount"></span></button>
             <button id="passBtn" class="ghost">Pass</button>
+          </div>
+          <h3>Your items</h3>
+          <div class="items">
+            <button id="stoneBtn" class="item" title="Drop a stone on any empty square (free action)"><span class="ic ic-stone"></span><span>Stone</span><b id="stoneCount">0</b></button>
+            <button id="knifeBtn" class="item" title="Cut one square from a rival (free action)"><span class="ic ic-knife"></span><span>Knife</span><b id="knifeCount">0</b></button>
+            <button id="breakBtn" class="item" title="Spend a ticket to remove a stone (free action)"><span class="ic ic-ticket"></span><span>Break stone</span><b id="ticketCount">0</b></button>
+            <div class="item static" title="Each gem is worth 1 point"><span class="ic ic-gem"></span><span>Gems</span><b id="gemCount">0</b></div>
           </div>
         </div>
         <div class="card">
@@ -90,6 +90,7 @@
         </div>
         <div id="endBox" class="card hidden">
           <h2 id="winner"></h2>
+          <table id="finalTable" class="final"></table>
           <button id="againBtn" class="primary hidden">Play again</button>
           <p id="againWait" class="muted hidden">Waiting for the host to start a new game…</p>
         </div>
@@ -97,6 +98,62 @@
     </div>
   </section>
 </main>
+
+<!-- Rulebook -->
+<dialog id="rules" class="rules-dialog">
+  <div class="rules-head">
+    <h2>Rulebook</h2>
+    <button id="closeRules" class="pill" aria-label="Close">✕</button>
+  </div>
+  <div class="rules-body">
+    <h3>Goal</h3>
+    <p>Grow your land and finish with the most points. Points mostly come from the <b>largest solid square</b> of your own land.</p>
+
+    <h3>Setup</h3>
+    <ul>
+      <li>2 to 6 players. Everyone starts with a single square of land somewhere on the map.</li>
+      <li>The host picks the map size (14×14 to 30×30) and the number of rounds (9 by default).</li>
+      <li>Each player starts with <b>1 swap ticket</b>.</li>
+    </ul>
+
+    <h3>Your turn</h3>
+    <ul>
+      <li>All players share one <b>tile line</b>. On your turn you take the tile at the front of the line.</li>
+      <li>Rotate (R) or flip (F) it, then place it on the map.</li>
+      <li>The tile must touch your own land along an edge.</li>
+      <li>It may <b>never</b> touch another player's land along an edge. Touching at a corner is fine.</li>
+      <li>It can't cover a stone, another player's land, or a special square.</li>
+      <li>You have 90 seconds. If time runs out, or you can't place your tile, you pass.</li>
+      <li>Turn order rotates every round, so everyone gets a turn going first.</li>
+    </ul>
+
+    <h3>Special squares</h3>
+    <p>Special squares can't be covered. To claim one, <b>surround it on all four sides</b> (up, down, left, right) with your own land. It then becomes part of your land and you get its reward.</p>
+    <div class="legend">
+      <div><span class="ic ic-ticket"></span><div><b>Swap ticket</b><br>Lets you skip ahead and take any of the first 5 tiles in the line instead of the front one. You can also spend one to break a stone.</div></div>
+      <div><span class="ic ic-stone"></span><div><b>Stone</b><br>Drop a stone on any empty square to block a rival's path. Stones belong to no one and can't be built on.</div></div>
+      <div><span class="ic ic-knife"></span><div><b>Knife</b><br>Cut one square out of a rival's land, leaving it empty. Great for breaking up their big square.</div></div>
+      <div><span class="ic ic-gem"></span><div><b>Gem</b><br>Worth 1 point at the end of the game. There are only a few on the map.</div></div>
+    </div>
+    <p>Using a stone, a knife or breaking a stone are <b>free actions</b>. Do them any time during your turn, before placing your tile.</p>
+
+    <h3>End of the game</h3>
+    <p>The game ends after the last round, or early if a whole round passes with no tiles placed. Each player scores:</p>
+    <ul>
+      <li><b>Square points:</b> your largest solid square, where 5×5 scores 0. Each size above adds 1 (6×6 = +1, 7×7 = +2), and each size below takes 1 away (4×4 = −1, 3×3 = −2).</li>
+      <li><b>Crown bonus:</b> whoever has the largest square overall gets +3. If two or three players tie, they each get +1. With four or more tied, nobody gets it.</li>
+      <li><b>Gems:</b> +1 each.</li>
+    </ul>
+    <p>Most points wins. Ties go to the bigger square, then to more land.</p>
+
+    <h3>Controls</h3>
+    <ul>
+      <li><b>Computer:</b> hover to preview, click to place. Use R to rotate, F to flip, and keys 1 to 5 to pick a tile (2 to 5 need a ticket). Right-click also rotates.</li>
+      <li><b>Phone:</b> tap where you want the tile, adjust with Rotate and Flip, then press <b>Place here</b>.</li>
+      <li>A green outline means the spot is legal, and red means it isn't.</li>
+    </ul>
+  </div>
+</dialog>
 
 <div id="toast" class="toast hidden"></div>
 <script src="/socket.io/socket.io.js"></script>

@@ -4,16 +4,32 @@
   const socket = io();
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-  let room = null;          // latest room state from server
-  let selPiece = 0;         // index into offer
-  let shape = null;         // current oriented cells of selected piece
-  let wallMode = false;
-  let hover = null;         // [r, c]
-  let touchAnchor = false;  // touch: ghost pinned, waiting for confirm
-  let offerKey = '';
+  // Same glyphs as the CSS icons.
+  const ICONS = {
+    ticket: { d: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z', color: '#c98a1b' },
+    stone: { d: 'M4 15c0-4 3.5-8 8-8s8 3 8 7-3.5 5-8 5-8-1-8-4z', color: '#7d776c' },
+    knife: { d: 'M3 21l3-3 1.5 1.5-3 3zM6.5 17.5L18 3c2.5 2.5 1.5 7-3 10.5l-7 5.5z', color: '#b03a2e' },
+    gem: { d: 'M6 4h12l4 6-10 11L2 10z', color: '#7d4cc2' },
+  };
+  for (const k in ICONS) ICONS[k].path = new Path2D(ICONS[k].d);
+
+  let room = null;
+  let slot = 0;             // chosen queue slot
+  let shape = null;         // oriented cells of the chosen tile
+  let mode = 'tile';        // tile | stone | knife | break
+  let hover = null;
+  let queueKey = '';
   let autoRejoin = false;
 
-  // ---------- session helpers ----------
+  // ---------- rulebook ----------
+  const rules = $('rules');
+  const openRules = () => { if (rules.showModal) rules.showModal(); else rules.setAttribute('open', ''); };
+  $('rulesBtn').onclick = openRules;
+  document.querySelectorAll('[data-open-rules]').forEach((b) => (b.onclick = openRules));
+  $('closeRules').onclick = () => rules.close();
+  rules.addEventListener('click', (e) => { if (e.target === rules) rules.close(); });
+
+  // ---------- session ----------
   const store = {
     get() { try { return JSON.parse(localStorage.getItem('sqh') || 'null'); } catch { return null; } },
     set(v) { try { localStorage.setItem('sqh', JSON.stringify(v)); } catch {} },
@@ -119,48 +135,63 @@
     const mr = Math.min(...cells.map((c) => c[0])), mc = Math.min(...cells.map((c) => c[1]));
     return cells.map(([r, c]) => [r - mr, c - mc]);
   };
-  const WALL = [[0, 0], [0, 1], [0, 2]];
   const myTurn = () => room && room.game && !room.game.finished && room.game.current === room.me;
-  const myPlayer = () => room.game.players[room.me];
+  const me = () => room.game.players[room.me];
+  const specialAt = (r, c) => room.game.specials.find((s) => s[0] === r && s[1] === c);
 
-  function selectPiece(i) {
-    selPiece = i; wallMode = false; touchAnchor = false;
-    shape = norm(room.game.offer[i].cells);
+  function setMode(m) {
+    mode = mode === m ? 'tile' : m;
+    renderSide(); draw();
+  }
+  function selectSlot(i) {
+    if (!room || !room.game || i >= room.game.queue.length) return;
+    if (i > 0 && me().tickets < 1) return toast('You need a swap ticket to take a later tile');
+    slot = i; mode = 'tile';
+    shape = norm(room.game.queue[i].cells);
     renderSide(); draw();
   }
   $('rotBtn').onclick = () => rotate();
   $('flipBtn').onclick = () => flip();
-  $('wallBtn').onclick = () => {
-    if (!myTurn() || myPlayer().walls < 1) return;
-    wallMode = !wallMode; touchAnchor = false;
-    shape = wallMode ? WALL : norm(room.game.offer[selPiece].cells);
-    renderSide(); draw();
-  };
+  $('stoneBtn').onclick = () => { if (myTurn() && me().stones > 0) setMode('stone'); };
+  $('knifeBtn').onclick = () => { if (myTurn() && me().knives > 0) setMode('knife'); };
+  $('breakBtn').onclick = () => { if (myTurn() && me().tickets > 0) setMode('break'); };
   $('passBtn').onclick = () => { if (myTurn() && confirm('Pass this turn?')) socket.emit('pass'); };
   $('confirmBtn').onclick = () => commit();
   function rotate() { if (shape) { shape = norm(shape.map(([r, c]) => [c, -r])); draw(); } }
   function flip() { if (shape) { shape = norm(shape.map(([r, c]) => [r, -c])); draw(); } }
   document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT') return;
-    if (e.key === 'r' || e.key === 'R') rotate();
-    else if (e.key === 'f' || e.key === 'F') flip();
-    else if (e.key === 'w' || e.key === 'W') $('wallBtn').click();
-    else if (['1', '2', '3'].includes(e.key) && room && room.game) selectPiece(+e.key - 1);
+    if (e.target.tagName === 'INPUT' || rules.open) return;
+    const k = e.key.toLowerCase();
+    if (k === 'r') rotate();
+    else if (k === 'f') flip();
+    else if (k === 'escape') { mode = 'tile'; if (room && room.game) { renderSide(); draw(); } }
+    else if (['1', '2', '3', '4', '5'].includes(k) && room && room.game) selectSlot(+k - 1);
   });
 
   function ghostCells() {
-    if (!hover || !shape) return null;
-    const h = Math.max(...shape.map((c) => c[0])), w = Math.max(...shape.map((c) => c[1]));
-    const r0 = hover[0] - Math.floor(h / 2), c0 = hover[1] - Math.floor(w / 2);
-    return shape.map(([r, c]) => [r + r0, c + c0]);
+    if (!hover) return null;
+    if (mode !== 'tile') return [hover];
+    if (!shape) return null;
+    // Anchor on the tile cell nearest its centre, so the cursor is always on the tile.
+    const h = Math.max(...shape.map((c) => c[0])) / 2, w = Math.max(...shape.map((c) => c[1])) / 2;
+    let a = shape[0], best = Infinity;
+    for (const c of shape) { const d = (c[0] - h) ** 2 + (c[1] - w) ** 2; if (d < best) { best = d; a = c; } }
+    return shape.map(([r, c]) => [r - a[0] + hover[0], c - a[1] + hover[1]]);
   }
   function legal(cells) {
     const g = room.game, own = room.me + 1;
     const inB = (r, c) => r >= 0 && c >= 0 && r < g.size && c < g.size;
+    if (mode !== 'tile') {
+      const [r, c] = cells[0];
+      if (!inB(r, c)) return false;
+      const v = g.board[r][c];
+      if (mode === 'stone') return v === 0 && !specialAt(r, c);
+      if (mode === 'knife') return v > 0 && v !== own;
+      if (mode === 'break') return v === -1;
+    }
     let touch = false;
     for (const [r, c] of cells) {
-      if (!inB(r, c) || g.board[r][c] !== 0) return false;
-      if (wallMode) continue;
+      if (!inB(r, c) || g.board[r][c] !== 0 || specialAt(r, c)) return false;
       for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const rr = r + dr, cc = c + dc;
         if (!inB(rr, cc)) continue;
@@ -168,23 +199,28 @@
         if (v === own) touch = true; else if (v > 0) return false;
       }
     }
-    return wallMode || touch;
+    return touch;
   }
+  const MODE_ERR = {
+    tile: 'You can\'t place it there',
+    stone: 'Stones go on empty squares',
+    knife: 'Pick a square of a rival\'s land',
+    break: 'Pick a stone to break',
+  };
   function commit() {
     if (!myTurn()) return;
     const cells = ghostCells();
-    if (!cells || !legal(cells)) return toast(wallMode ? 'Walls go on empty cells' : 'You can\'t place it there');
-    if (wallMode) { socket.emit('wall', { cells }); wallMode = false; shape = norm(room.game.offer[selPiece].cells); }
-    else socket.emit('place', { piece: room.game.offer[selPiece].name, cells });
-    touchAnchor = false; $('confirmBtn').classList.add('hidden');
+    if (!cells || !legal(cells)) return toast(MODE_ERR[mode]);
+    if (mode === 'tile') socket.emit('place', { slot, cells });
+    else socket.emit(mode === 'break' ? 'breakStone' : mode, { cell: cells[0] });
+    mode = 'tile';
+    $('confirmBtn').classList.add('hidden');
   }
 
   function cellAt(e) {
     const rect = canvas.getBoundingClientRect();
     const scale = (room.game.size * cell) / rect.width;
-    const c = Math.floor(((e.clientX - rect.left) * scale) / cell);
-    const r = Math.floor(((e.clientY - rect.top) * scale) / cell);
-    return [r, c];
+    return [Math.floor(((e.clientY - rect.top) * scale) / cell), Math.floor(((e.clientX - rect.left) * scale) / cell)];
   }
   canvas.addEventListener('pointermove', (e) => {
     if (!room || !room.game || e.pointerType === 'touch') return;
@@ -194,7 +230,8 @@
   canvas.addEventListener('pointerdown', (e) => {
     if (!room || !room.game || !myTurn()) return;
     if (e.pointerType === 'touch') {
-      hover = cellAt(e); touchAnchor = true;
+      hover = cellAt(e);
+      $('confirmBtn').textContent = mode === 'tile' ? 'Place here' : mode === 'stone' ? 'Drop stone here' : mode === 'knife' ? 'Cut this square' : 'Break this stone';
       $('confirmBtn').classList.remove('hidden'); draw();
     } else if (e.button === 2) {
       rotate();
@@ -218,6 +255,12 @@
   }
   window.addEventListener('resize', () => { fitCanvas(); draw(); });
 
+  function drawIcon(type, x, y, s) {
+    const ic = ICONS[type];
+    ctx.save(); ctx.translate(x, y); ctx.scale(s / 24, s / 24);
+    ctx.fillStyle = ic.color; ctx.fill(ic.path); ctx.restore();
+  }
+
   function draw() {
     if (!room || !room.game) return;
     const g = room.game, n = g.size;
@@ -226,15 +269,17 @@
     for (let r = 0; r < n; r++)
       for (let c = 0; c < n; c++) {
         const v = g.board[r][c];
-        ctx.fillStyle = v > 0 ? g.players[v - 1].color : v < 0 ? css('--ink') : css('--cell');
+        ctx.fillStyle = v > 0 ? g.players[v - 1].color : v < 0 ? '#5d584e' : css('--cell');
         ctx.fillRect(c * cell + gap, r * cell + gap, cell - gap * 2, cell - gap * 2);
+        if (v === -1) { ICONS.stone.color = '#c9c2b4'; drawIcon('stone', c * cell + cell * 0.1, r * cell + cell * 0.1, cell * 0.8); ICONS.stone.color = '#7d776c'; }
       }
-    // beacons
-    ctx.fillStyle = '#c99a2e';
-    for (const k of g.stars) {
-      const [r, c] = k.split(',').map(Number);
-      const x = c * cell + cell / 2, y = r * cell + cell / 2, s = cell * 0.32;
-      ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill();
+    // special squares
+    for (const [r, c, type] of g.specials) {
+      ctx.fillStyle = '#fbf1d2';
+      ctx.fillRect(c * cell + gap, r * cell + gap, cell - gap * 2, cell - gap * 2);
+      ctx.strokeStyle = '#c99a2e'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(c * cell + 1.5, r * cell + 1.5, cell - 3, cell - 3);
+      drawIcon(type, c * cell + cell * 0.12, r * cell + cell * 0.12, cell * 0.76);
     }
     // largest squares
     for (const s of g.scores) {
@@ -243,77 +288,98 @@
       ctx.strokeRect(s.at[1] * cell + 1, s.at[0] * cell + 1, s.side * cell - 2, s.side * cell - 2);
       ctx.setLineDash([]);
     }
-    // last move
     if (g.lastMove) {
       ctx.strokeStyle = css('--surface'); ctx.lineWidth = 2;
       for (const [r, c] of g.lastMove.cells) ctx.strokeRect(c * cell + 3, r * cell + 3, cell - 6, cell - 6);
     }
-    // ghost
     if (myTurn()) {
       const cells = ghostCells();
       if (cells) {
         const ok = legal(cells);
         ctx.globalAlpha = 0.55;
-        ctx.fillStyle = ok ? (wallMode ? css('--ink') : myPlayer().color) : '#d64545';
+        ctx.fillStyle = ok ? (mode === 'tile' ? me().color : '#ffffff') : '#d64545';
         for (const [r, c] of cells) if (r >= 0 && c >= 0 && r < n && c < n) ctx.fillRect(c * cell, r * cell, cell, cell);
         ctx.globalAlpha = 1;
+        if (ok && mode !== 'tile') {
+          const [r, c] = cells[0];
+          drawIcon(mode === 'break' ? 'ticket' : mode, c * cell + cell * 0.12, r * cell + cell * 0.12, cell * 0.76);
+        }
         ctx.strokeStyle = ok ? '#2f9e55' : '#d64545'; ctx.lineWidth = 2;
         for (const [r, c] of cells) if (r >= 0 && c >= 0 && r < n && c < n) ctx.strokeRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
       }
     }
   }
 
-  function pieceIcon(cells, color) {
+  function pieceIcon(cells, color, box) {
     const cv = document.createElement('canvas');
     const h = Math.max(...cells.map((c) => c[0])) + 1, w = Math.max(...cells.map((c) => c[1])) + 1;
-    const s = 14, dpr = window.devicePixelRatio || 1;
-    cv.width = 5 * s * dpr; cv.height = 5 * s * dpr; cv.style.width = cv.style.height = `${5 * s}px`;
+    const grid = 4, s = Math.floor(box / grid), dpr = window.devicePixelRatio || 1;
+    const scale = Math.min(1, grid / Math.max(h, w));
+    const cs = s * scale;
+    cv.width = box * dpr; cv.height = box * dpr; cv.style.width = cv.style.height = `${box}px`;
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
-    const ox = ((5 - w) * s) / 2, oy = ((5 - h) * s) / 2;
+    const ox = (box - w * cs) / 2, oy = (box - h * cs) / 2;
     x.fillStyle = color;
-    for (const [r, c] of cells) x.fillRect(ox + c * s + 1, oy + r * s + 1, s - 2, s - 2);
+    for (const [r, c] of cells) x.fillRect(ox + c * cs + 1, oy + r * cs + 1, cs - 2, cs - 2);
     return cv;
   }
 
   function renderSide() {
     const g = room.game;
-    $('roundLabel').textContent = g.finished ? 'Final' : `Round ${g.round} of ${g.totalRounds}`;
+    const p = me();
     const turn = myTurn();
-    const color = g.players[room.me].color;
-    const off = $('offer'); off.innerHTML = '';
-    g.offer.forEach((p, i) => {
+    $('roundLabel').textContent = g.finished ? 'Final' : `Round ${g.round} of ${g.totalRounds}`;
+
+    const q = $('queue'); q.innerHTML = '';
+    g.queue.forEach((t, i) => {
       const b = document.createElement('button');
-      b.className = i === selPiece && !wallMode ? 'sel' : '';
-      b.title = `${p.cells.length} cells (key ${i + 1})`;
-      b.append(pieceIcon(p.cells, color));
-      b.onclick = () => selectPiece(i);
-      off.append(b);
+      const locked = i > 0 && p.tickets < 1;
+      b.className = (i === slot && mode === 'tile' ? 'sel ' : '') + (locked ? 'locked' : '');
+      b.title = i === 0 ? 'Front of the line (key 1)' : `Costs a swap ticket (key ${i + 1})`;
+      b.append(pieceIcon(t.cells, p.color, i === 0 ? 52 : 40));
+      const l = document.createElement('span'); l.className = 'lbl';
+      l.textContent = i === 0 ? 'Next' : '+ticket';
+      b.append(l);
+      b.onclick = () => selectSlot(i);
+      q.append(b);
     });
-    const walls = g.players[room.me].walls;
-    $('wallCount').textContent = `×${walls}`;
-    $('wallBtn').disabled = !turn || walls < 1;
-    $('wallBtn').classList.toggle('active', wallMode);
+    $('queueHint').textContent = !turn ? 'Everyone shares this line; the front tile goes to whoever plays next.'
+      : mode === 'stone' ? 'Tap any empty square to drop a stone. Press Esc or Stone again to cancel.'
+      : mode === 'knife' ? 'Tap a square of a rival\'s land to cut it.'
+      : mode === 'break' ? 'Tap a stone to break it. Costs 1 swap ticket.'
+      : slot > 0 ? 'Placing this tile uses a swap ticket.' : 'Place the front tile, or spend a ticket to pick a later one.';
+
+    $('stoneCount').textContent = p.stones; $('knifeCount').textContent = p.knives;
+    $('ticketCount').textContent = p.tickets; $('gemCount').textContent = p.gems;
+    $('stoneBtn').disabled = !turn || p.stones < 1;
+    $('knifeBtn').disabled = !turn || p.knives < 1;
+    $('breakBtn').disabled = !turn || p.tickets < 1 || !g.board.some((row) => row.includes(-1));
+    $('stoneBtn').classList.toggle('active', mode === 'stone');
+    $('knifeBtn').classList.toggle('active', mode === 'knife');
+    $('breakBtn').classList.toggle('active', mode === 'break');
     $('passBtn').disabled = !turn;
-    $('rotBtn').disabled = $('flipBtn').disabled = !turn;
+    $('rotBtn').disabled = $('flipBtn').disabled = !turn || mode !== 'tile';
 
     const banner = $('turnBanner');
     if (g.finished) { banner.textContent = 'Game over'; banner.style.borderColor = ''; }
-    else if (turn) { banner.textContent = wallMode ? 'Your turn: place your wall (free action)' : 'Your turn: place a piece'; banner.style.borderColor = color; }
+    else if (turn) { banner.textContent = mode === 'tile' ? 'Your turn: place your tile' : 'Your turn: using an item (free action)'; banner.style.borderColor = p.color; }
     else { banner.textContent = `${g.players[g.current].name} is thinking…`; banner.style.borderColor = g.players[g.current].color; }
 
     const ol = $('scores'); ol.innerHTML = '';
     g.scores.forEach((s) => {
-      const p = g.players[s.idx];
+      const pl = g.players[s.idx];
       const li = document.createElement('li');
       if (s.idx === g.current) li.className = 'turn';
-      li.append(swatch(p.color));
+      li.append(swatch(pl.color));
       const name = document.createElement('div');
-      name.textContent = p.name + (s.idx === room.me ? ' (you)' : '') + (s.idx === g.current ? ' ◀' : '');
+      name.textContent = pl.name + (s.idx === room.me ? ' (you)' : '') + (s.idx === g.current ? ' ◀' : '');
       const sub = document.createElement('div'); sub.className = 'sub';
-      sub.textContent = `${p.cells} cells · ${p.walls} wall${p.walls === 1 ? '' : 's'}`;
+      sub.textContent = `${pl.cells} land · ${pl.tickets} ticket · ${pl.stones} stone · ${pl.knives} knife · ${pl.gems} gem`;
       name.append(sub); li.append(name);
-      const sq = document.createElement('span'); sq.className = 'sq'; sq.textContent = `${s.side}×${s.side}`;
-      li.append(sq); ol.append(li);
+      const right = document.createElement('div'); right.className = 'right';
+      const sq = document.createElement('div'); sq.className = 'sq'; sq.textContent = `${s.side}×${s.side}`;
+      const pts = document.createElement('div'); pts.className = 'pts'; pts.textContent = `${s.total > 0 ? '+' : ''}${s.total} pts`;
+      right.append(sq, pts); li.append(right); ol.append(li);
     });
 
     const log = $('log'); log.innerHTML = '';
@@ -322,8 +388,15 @@
     $('endBox').classList.toggle('hidden', !g.finished);
     if (g.finished) {
       const top = g.scores[0];
-      const tied = g.scores.filter((s) => s.side === top.side && s.cells === top.cells);
-      $('winner').textContent = tied.length > 1 ? 'It\'s a tie!' : `${g.players[top.idx].name} wins with a ${top.side}×${top.side} square`;
+      const tied = g.scores.filter((s) => s.total === top.total && s.side === top.side && s.cells === top.cells);
+      $('winner').textContent = tied.length > 1 ? 'It\'s a tie!' : `${g.players[top.idx].name} wins!`;
+      const t = $('finalTable'); t.innerHTML = '';
+      const head = t.insertRow();
+      for (const h of ['Player', 'Square', 'Sq pts', 'Crown', 'Gems', 'Total']) { const th = document.createElement('th'); th.textContent = h; head.append(th); }
+      for (const s of g.scores) {
+        const row = t.insertRow();
+        for (const v of [g.players[s.idx].name, `${s.side}×${s.side}`, s.squarePts, s.crown, s.gems, s.total]) row.insertCell().textContent = v;
+      }
       $('againBtn').classList.toggle('hidden', !room.isHost);
       $('againWait').classList.toggle('hidden', room.isHost);
     }
@@ -342,13 +415,15 @@
     $('roomTag').textContent = `Room ${r.code}`; $('roomTag').classList.remove('hidden');
     if (!r.game) { show('lobby'); renderLobby(); return; }
     show('gameScreen');
-    const key = `${r.game.round}:${r.game.offer.map((o) => o.name).join(',')}`;
-    if (!prevGame || key !== offerKey || !shape) {
-      offerKey = key; selPiece = Math.min(selPiece, r.game.offer.length - 1);
-      wallMode = false; shape = norm(r.game.offer[selPiece].cells);
+    const g = r.game, p = g.players[r.me];
+    const key = `${g.round}:${g.current}:${g.queue.map((o) => o.name).join(',')}`;
+    if (!prevGame || key !== queueKey || !shape) {
+      queueKey = key; slot = 0; mode = 'tile';
+      shape = norm(g.queue[0].cells);
     }
-    if (!myTurn()) { wallMode = false; touchAnchor = false; $('confirmBtn').classList.add('hidden'); }
-    if (wallMode && r.game.players[r.me].walls < 1) { wallMode = false; shape = norm(r.game.offer[selPiece].cells); }
+    if (slot > 0 && p.tickets < 1) { slot = 0; shape = norm(g.queue[0].cells); }
+    if (!myTurn()) { mode = 'tile'; $('confirmBtn').classList.add('hidden'); }
+    if ((mode === 'stone' && p.stones < 1) || (mode === 'knife' && p.knives < 1) || (mode === 'break' && p.tickets < 1)) mode = 'tile';
     fitCanvas(); renderSide(); draw();
   });
 })();
