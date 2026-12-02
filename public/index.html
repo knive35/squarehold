@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Squarehold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"></span>Squarehold</div>
+  <div id="roomTag" class="room-tag hidden"></div>
+</header>
+
+<main>
+  <!-- Home -->
+  <section id="home" class="screen card narrow">
+    <h1>Claim the land. Build the biggest square.</h1>
+    <p class="muted">A territory game for 2 to 6 players. Grow your land one piece at a time, never touch a rival, and finish with the largest solid square.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="e.g. Kamesh" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+    <details class="rules">
+      <summary>How to play</summary>
+      <ul>
+        <li>Everyone starts with one square of land somewhere on the map.</li>
+        <li>Each round, three pieces are offered. On your turn, pick one, rotate or flip it, and place it.</li>
+        <li>Your piece must touch your own land along an edge, and may never touch another player's land along an edge. Corners are fine.</li>
+        <li>Grab a <b>beacon</b> ◆ to earn a wall: a 3-cell barrier you can drop on any empty cells to block rivals. Building a wall doesn't use up your turn.</li>
+        <li>If you can't place any piece, you pass. Turns last 60 seconds.</li>
+        <li>After the last round, the player with the <b>largest solid square</b> of their own land wins. Ties go to whoever has more land.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- Lobby -->
+  <section id="lobby" class="screen card narrow hidden">
+    <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+    <p class="muted">Share this link with friends:</p>
+    <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+    <h3>Players</h3>
+    <ul id="lobbyPlayers" class="players"></ul>
+    <div id="hostSettings" class="settings">
+      <label>Map size
+        <select id="sizeSel"><option value="14">14 × 14</option><option value="20" selected>20 × 20</option><option value="26">26 × 26</option><option value="30">30 × 30</option></select>
+      </label>
+      <label>Rounds
+        <select id="roundsSel"><option>8</option><option>10</option><option>12</option><option selected>14</option><option>18</option><option>24</option></select>
+      </label>
+    </div>
+    <button id="startBtn" class="primary">Start game</button>
+    <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+    <button id="leaveBtn" class="link">Leave room</button>
+  </section>
+
+  <!-- Game -->
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-wrap">
+        <div id="turnBanner" class="banner"></div>
+        <canvas id="board"></canvas>
+        <div class="mobile-actions">
+          <button id="confirmBtn" class="primary hidden">Place here</button>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <div class="row between"><b id="roundLabel"></b><span id="timer" class="timer"></span></div>
+          <h3>Pieces this round</h3>
+          <div id="offer" class="offer"></div>
+          <div class="row tools">
+            <button id="rotBtn" title="Rotate (R)">⟳ Rotate</button>
+            <button id="flipBtn" title="Flip (F)">⇋ Flip</button>
+            <button id="wallBtn" title="Wall (W)">▬ Wall <span id="wallCount"></span></button>
+            <button id="passBtn" class="ghost">Pass</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Standings</h3>
+          <ol id="scores" class="scores"></ol>
+        </div>
+        <div class="card log-card">
+          <ul id="log" class="log"></ul>
+        </div>
+        <div id="endBox" class="card hidden">
+          <h2 id="winner"></h2>
+          <button id="againBtn" class="primary hidden">Play again</button>
+          <p id="againWait" class="muted hidden">Waiting for the host to start a new game…</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
