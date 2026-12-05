@@ -1,3 +1,20 @@
+# Game Gallery
+
+A small hub of original online multiplayer browser games. The home page (`/`) is a gallery of every game; each game lives at `/games/<id>/`.
+
+| Game | Folder | URL |
+|---|---|---|
+| Squarehold | `games/squarehold` | `/games/squarehold/` |
+
+## Adding a game
+1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
+2. Edit `game.json`: title, tagline, description, players, minutes, tags, card color, and `order` (lower shows first). Set `"comingSoon": true` to show a greyed-out card before it's playable; remove it to go live.
+3. Put the client in `public/` (served at `/games/<id>/`). Add `public/cover.svg` or `cover.png` for the gallery card art. Connect with `io('/<id>')`.
+4. Put server logic in `server.js`, exporting `function attach(io)`; it receives the game's own namespace.
+5. Restart. The gallery picks it up from `/api/games` automatically; no other file needs editing.
+
+Folders starting with `_` (like the template) are ignored.
+
 # Squarehold
 
 An online multiplayer territory game for 2 to 6 players. Grow your land one piece at a time, never touch a rival, and finish with the largest solid square.
@@ -17,8 +34,8 @@ The full rulebook is in the game (Rulebook button, top right). In short:
 ## Run locally
 ```
 npm install
-npm start        # http://localhost:3000
-npm test         # game rule tests
+npm start        # gallery at http://localhost:3000
+npm test         # Squarehold rule tests
 ```
 
 ## Deploy on Render (free)

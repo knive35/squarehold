@@ -1,0 +1,10 @@
+{
+  "title": "Squarehold",
+  "tagline": "Claim the land. Build the biggest square.",
+  "description": "Grow your territory one tile at a time, never touch a rival, grab special squares, and finish with the largest solid square.",
+  "players": "2 to 6",
+  "minutes": "15 to 25",
+  "tags": ["Strategy", "Territory", "Turn-based"],
+  "color": "#2f9e55",
+  "order": 1
+}

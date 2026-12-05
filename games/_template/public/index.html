@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My New Game</title></head>
+<body>
+<a href="/">← All games</a>
+<h1>My New Game</h1>
+<p id="status">Connecting…</p>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  // Use the folder name as the namespace.
+  const socket = io('/my-new-game');
+  socket.on('hello', (m) => { document.getElementById('status').textContent = m.message; });
+</script>
+</body>
+</html>
