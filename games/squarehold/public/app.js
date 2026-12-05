@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
-  const socket = io();
+  const socket = io('/squarehold');
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   // Same glyphs as the CSS icons.

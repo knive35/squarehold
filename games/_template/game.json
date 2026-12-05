@@ -1,0 +1,11 @@
+{
+  "title": "My New Game",
+  "tagline": "One line that sells it.",
+  "description": "Two sentences on how it plays.",
+  "players": "2 to 4",
+  "minutes": "10",
+  "tags": ["Party"],
+  "color": "#3b6fd6",
+  "order": 10,
+  "comingSoon": true
+}
