@@ -6,6 +6,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 |---|---|---|
 | Squarehold | `games/squarehold` | `/games/squarehold/` |
 | Gomoku | `games/gomoku` | `/games/gomoku/` |
+| Hexrecall | `games/hexrecall` | `/games/hexrecall/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -51,3 +52,7 @@ Rooms live in server memory, so a restart or sleep ends games in progress.
 Classic five in a row for 2 players on a 15×15 or 19×19 board. Anyone past the first two people in a room watches. Colors swap every new game and the room keeps a win tally.
 
 Room options (host): board size, **Classic** or **Blind** mode (every stone looks the same until the game ends, so you play from memory), and **Five or more** or **Exactly five** to win.
+
+# Hexrecall
+
+A memory and arithmetic race for 2 to 6 players. Each round, 19 numbers (1 to 9) appear on a honeycomb for 20, 30 or 45 seconds, then turn into letters A to S and a target appears. Buzz in, then pick three neighbouring cells in a straight line that add up to the target: +1 if right, -1 if wrong, already found, not a line, or out of time (10 seconds). The round ends when every line is found or after 60 seconds without a call. Highest score after 3, 5 or 10 rounds wins.
