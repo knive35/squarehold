@@ -5,11 +5,12 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node games/squarehold/test/game.test.js && node games/gomoku/test/gomoku.test.js && node games/hexrecall/test/hexrecall.test.js && node games/morris/test/morris.test.js && node games/twentyorone/test/twentyorone.test.js"
+    "test": "node games/squarehold/test/game.test.js && node games/gomoku/test/gomoku.test.js && node games/hexrecall/test/hexrecall.test.js && node games/morris/test/morris.test.js && node games/twentyorone/test/twentyorone.test.js && node games/hangman/test/hangman.test.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "an-array-of-english-words": "^2.0.0",
     "express": "^4.22.3",
     "socket.io": "^4.8.4"
   },

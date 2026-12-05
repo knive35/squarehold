@@ -1,0 +1,10 @@
+{
+  "title": "Hangman Duel",
+  "tagline": "Hide a word. Crack theirs first.",
+  "description": "Pick a word length, each hide a real English word, then take turns guessing letters of your rival's word. Solve theirs before you run out of lives.",
+  "players": "2",
+  "minutes": "5 to 10",
+  "tags": ["Word", "Classic", "Turn-based"],
+  "color": "#5b4bd6",
+  "order": 6
+}

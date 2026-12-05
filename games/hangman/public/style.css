@@ -1,0 +1,85 @@
+:root {
+  --bg: #f5f3ec; --surface: #fffdf7; --ink: #1d1b2e; --muted: #6b6880; --line: #dedad0;
+  --accent: #5b4bd6; --accent-ink: #fff; --good: #2f9e55; --bad: #d64545; --paper-line: #c9d7f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14131c; --surface: #1d1c28; --ink: #ecebf5; --muted: #a4a1b8; --line: #2f2d3d; --paper-line: #2c3350; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Space Grotesk', system-ui, sans-serif; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.mono { letter-spacing: .2em; text-transform: uppercase; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; white-space: nowrap; }
+.logo { padding: 2px 6px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-size: 13px; letter-spacing: .1em; }
+.back { color: var(--muted); text-decoration: none; font-size: 22px; padding: 2px 6px; border-radius: 8px; }
+.back:hover { color: var(--ink); background: var(--line); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+main { padding: 20px 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.narrow { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.narrow-ish { display: flex; flex-direction: column; gap: 10px; }
+h1 { margin: 0; font-size: 30px; } h2, h3 { margin: 0; }
+p { margin: 0; line-height: 1.5; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+input, select, button { font: inherit; color: inherit; }
+input, select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); width: 100%; }
+button { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; }
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .35; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.link { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 4px; }
+.pill { padding: 6px 12px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.code { text-transform: uppercase; letter-spacing: .3em; text-align: center; }
+.code-big { letter-spacing: .15em; color: var(--accent); }
+.or { text-align: center; color: var(--muted); font-size: 14px; }
+.people { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.people li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+.people .tag { margin-left: auto; font-size: 12px; color: var(--muted); }
+.off { opacity: .5; }
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.game { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.banner { text-align: center; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 18px; }
+.banner.mine { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.word-input, #wordGuess { text-transform: uppercase; letter-spacing: .25em; font-size: 22px; font-weight: 700; }
+#wordGuess { font-size: 16px; max-width: 260px; }
+.boards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.board { display: flex; flex-direction: column; gap: 10px; background-image: repeating-linear-gradient(var(--surface) 0 27px, var(--paper-line) 27px 28px); }
+.board.turn { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.board-row { display: flex; gap: 14px; align-items: center; }
+.board-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gallows { width: 110px; flex: none; }
+.gallows .frame { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; fill: none; }
+.gallows .part { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+.gallows .part.dead { stroke: var(--bad); }
+.pattern { display: flex; flex-wrap: wrap; gap: 5px; }
+.pattern span { width: 32px; height: 40px; border-bottom: 3px solid var(--ink); display: grid; place-items: center; font-size: 24px; font-weight: 700; text-transform: uppercase; }
+.pattern span.found { color: var(--accent); }
+.pattern span.rev { color: var(--bad); }
+.lives { font-weight: 700; }
+.keys { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; }
+.keys button { padding: 10px 0; font-size: 17px; text-transform: uppercase; }
+.keys button.hit { background: var(--good); color: #fff; border-color: var(--good); opacity: .8; }
+.keys button.miss { background: var(--bad); color: #fff; border-color: var(--bad); opacity: .55; }
+.word-guess { margin-top: 12px; }
+.score { margin-left: auto; }
+.log { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; max-height: 160px; overflow: auto; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 10px; z-index: 10; max-width: 90vw; text-align: center; }
+dialog { border: none; border-radius: 16px; padding: 0; max-width: 560px; width: calc(100% - 32px); background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: #0007; }
+.rules-body { padding: 24px; position: relative; display: flex; flex-direction: column; gap: 10px; }
+.rules-body ul { margin: 0; padding-left: 20px; line-height: 1.55; }
+.close { position: absolute; top: 12px; right: 12px; border: none; font-size: 24px; background: none; }
+@media (max-width: 720px) {
+  .boards { grid-template-columns: 1fr; }
+  .keys { grid-template-columns: repeat(7, 1fr); }
+  .settings { grid-template-columns: 1fr; }
+  .brand { font-size: 16px; }
+  .brand .logo { display: none; }
+  .top { padding: 10px 12px; gap: 8px; }
+  .gallows { width: 80px; }
+  .pattern span { width: 26px; height: 34px; font-size: 20px; }
+}
