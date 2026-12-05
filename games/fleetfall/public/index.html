@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Fleetfall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Fleetfall</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Hide your fleet. Hunt theirs.</h1>
+    <p class="muted">A two-player naval guessing game. Secretly place five ships on your grid, then take turns firing at your rival's grid. Sink their whole fleet before they sink yours.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card narrow hidden">
+    <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+    <p class="muted">Share this link with a friend:</p>
+    <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+    <h3>People</h3>
+    <ul id="lobbyPeople" class="people"></ul>
+    <p class="muted small">The first two people play. Anyone else can watch.</p>
+    <div id="hostSettings" class="settings">
+      <label>Ship spacing
+        <select id="touchSel"><option value="0">Ships may touch</option><option value="1">Ships may not touch</option></select>
+      </label>
+    </div>
+    <p id="settingsInfo" class="muted small hidden"></p>
+    <button id="startBtn" class="primary">Start game</button>
+    <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+    <button id="leaveBtn" class="link">Leave room</button>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div id="banner" class="banner"></div>
+
+      <div id="placeBox" class="place hidden">
+        <div class="card">
+          <h3>Your waters</h3>
+          <div id="placeGrid" class="grid"></div>
+        </div>
+        <div class="card side">
+          <h3>Your fleet</h3>
+          <p class="muted small" id="placeHint">Pick a ship, then tap the grid to place it. Tap a placed ship to pick it up again.</p>
+          <ul id="shipList" class="ships"></ul>
+          <div class="row wrap">
+            <button id="rotateBtn">Rotate (R)</button>
+            <button id="randomBtn">Random</button>
+            <button id="clearBtn" class="link">Clear</button>
+          </div>
+          <button id="readyBtn" class="primary">Ready</button>
+          <div id="readyBox" class="hidden">
+            <p>Your fleet is hidden and ready.</p>
+            <button id="unreadyBtn" class="link">Move my ships</button>
+          </div>
+          <p id="oppReady" class="muted small"></p>
+        </div>
+      </div>
+
+      <div id="battleBox" class="battle hidden">
+        <div class="card">
+          <div class="row between"><h3 id="enemyTitle">Enemy waters</h3><span id="enemyAfloat" class="muted small"></span></div>
+          <div id="enemyGrid" class="grid"></div>
+          <ul id="enemyFleet" class="fleet-status"></ul>
+        </div>
+        <div class="card">
+          <div class="row between"><h3 id="mineTitle">Your waters</h3><span id="mineAfloat" class="muted small"></span></div>
+          <div id="mineGrid" class="grid small-grid"></div>
+          <ul id="mineFleet" class="fleet-status"></ul>
+        </div>
+      </div>
+
+      <div class="row wrap">
+        <button id="resignBtn">Resign</button>
+        <button id="rematchBtn" class="primary hidden">Play again</button>
+        <button id="toLobbyBtn" class="hidden">Change settings</button>
+        <span id="rematchWait" class="muted small hidden">Waiting for the host to start the next game…</span>
+        <span id="score" class="muted small score"></span>
+      </div>
+      <div class="card"><h3>Log</h3><ul id="log" class="log"></ul></div>
+      <div id="watchers" class="muted small hidden"></div>
+      <button id="leaveBtn2" class="link">Leave room</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>Each player has a 10 × 10 grid, rows A to J and columns 1 to 10.</li>
+      <li><b>Place:</b> secretly position five ships: Carrier (5), Cruiser (4), Destroyer (3), Submarine (3) and Patrol boat (2). Ships go across or down, can't overlap and can't hang off the grid. The host can also forbid ships from touching.</li>
+      <li><b>Battle:</b> take turns firing one shot at a square on your rival's grid. You're told <b>hit</b> or <b>miss</b>. When every square of a ship is hit, it's <b>sunk</b> and its shape is shown.</li>
+      <li>Sink the whole enemy fleet first to win.</li>
+      <li>Who fires first swaps every game.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

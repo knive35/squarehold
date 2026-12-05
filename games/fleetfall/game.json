@@ -1,0 +1,10 @@
+{
+  "title": "Fleetfall",
+  "tagline": "Hide your fleet. Hunt theirs.",
+  "description": "Secretly position five ships on your grid, then trade shots with your rival. Call hits, misses and sinkings until one fleet is gone.",
+  "players": "2",
+  "minutes": "10 to 20",
+  "tags": ["Strategy", "Classic", "Turn-based", "Deduction"],
+  "color": "#1f5f99",
+  "order": 7
+}
