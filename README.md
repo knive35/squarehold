@@ -5,6 +5,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Game | Folder | URL |
 |---|---|---|
 | Squarehold | `games/squarehold` | `/games/squarehold/` |
+| Gomoku | `games/gomoku` | `/games/gomoku/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -35,7 +36,7 @@ The full rulebook is in the game (Rulebook button, top right). In short:
 ```
 npm install
 npm start        # gallery at http://localhost:3000
-npm test         # Squarehold rule tests
+npm test         # rule tests for every game
 ```
 
 ## Deploy on Render (free)
@@ -44,3 +45,9 @@ npm test         # Squarehold rule tests
 3. Share the `onrender.com` link. Free services sleep after ~15 minutes idle and take about 30 seconds to wake.
 
 Rooms live in server memory, so a restart or sleep ends games in progress.
+
+# Gomoku
+
+Classic five in a row for 2 players on a 15×15 or 19×19 board. Anyone past the first two people in a room watches. Colors swap every new game and the room keeps a win tally.
+
+Room options (host): board size, **Classic** or **Blind** mode (every stone looks the same until the game ends, so you play from memory), and **Five or more** or **Exactly five** to win.

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<defs><radialGradient id="b" cx=".35" cy=".35"><stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#151515"/></radialGradient><radialGradient id="w" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e5da"/></radialGradient><radialGradient id="g" cx=".35" cy=".35"><stop offset="0" stop-color="#b9bfbd"/><stop offset="1" stop-color="#8a918f"/></radialGradient></defs>
+<rect width="320" height="200" fill="#d9b779"/>
+<line x1="10" y1="0" x2="10" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="30" y1="0" x2="30" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="50" y1="0" x2="50" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="70" y1="0" x2="70" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="90" y1="0" x2="90" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="110" y1="0" x2="110" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="130" y1="0" x2="130" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="150" y1="0" x2="150" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="170" y1="0" x2="170" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="190" y1="0" x2="190" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="210" y1="0" x2="210" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="230" y1="0" x2="230" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="250" y1="0" x2="250" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="270" y1="0" x2="270" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="290" y1="0" x2="290" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="310" y1="0" x2="310" y2="200" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="10" x2="320" y2="10" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="30" x2="320" y2="30" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="50" x2="320" y2="50" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="70" x2="320" y2="70" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="90" x2="320" y2="90" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="110" x2="320" y2="110" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="130" x2="320" y2="130" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="150" x2="320" y2="150" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="170" x2="320" y2="170" stroke="#6b4f22" stroke-width="1"/>
+<line x1="0" y1="190" x2="320" y2="190" stroke="#6b4f22" stroke-width="1"/>
+<circle cx="110" cy="50" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="130" cy="70" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="150" cy="90" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="170" cy="110" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="190" cy="130" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="210" cy="90" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="90" cy="130" r="8.6" fill="url(#b)" stroke="#0005"/>
+<circle cx="130" cy="90" r="8.6" fill="url(#w)" stroke="#0005"/>
+<circle cx="150" cy="70" r="8.6" fill="url(#w)" stroke="#0005"/>
+<circle cx="170" cy="90" r="8.6" fill="url(#w)" stroke="#0005"/>
+<circle cx="110" cy="110" r="8.6" fill="url(#w)" stroke="#0005"/>
+<circle cx="190" cy="70" r="8.6" fill="url(#w)" stroke="#0005"/>
+<circle cx="230" cy="110" r="8.6" fill="url(#w)" stroke="#0005"/>
+<circle cx="250" cy="50" r="8.6" fill="url(#g)" stroke="#0005"/>
+<circle cx="270" cy="70" r="8.6" fill="url(#g)" stroke="#0005"/>
+<circle cx="270" cy="130" r="8.6" fill="url(#g)" stroke="#0005"/>
+<circle cx="250" cy="150" r="8.6" fill="url(#g)" stroke="#0005"/>
+<circle cx="290" cy="110" r="8.6" fill="url(#g)" stroke="#0005"/>
+<line x1="110" y1="50" x2="190" y2="130" stroke="#e0453a" stroke-width="4" stroke-linecap="round"/>
+</svg>

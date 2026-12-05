@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node games/squarehold/test/game.test.js"
+    "test": "node games/squarehold/test/game.test.js && node games/gomoku/test/gomoku.test.js"
   },
   "author": "",
   "license": "ISC",
