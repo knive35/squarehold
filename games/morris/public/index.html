@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Nine Men's Morris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Nine Men's Morris</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Line up three. Take a piece.</h1>
+    <p class="muted">An ancient two-player strategy game. Place your nine pieces, then slide them along the lines. Every row of three you make, called a mill, lets you take one of your rival's pieces. Bring them down to two pieces, or leave them with no move, to win.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card narrow hidden">
+    <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+    <p class="muted">Share this link with a friend:</p>
+    <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+    <h3>People</h3>
+    <ul id="lobbyPeople" class="people"></ul>
+    <p class="muted small">The first two people play. Anyone else can watch.</p>
+    <div id="hostSettings" class="settings">
+      <label>With three pieces left
+        <select id="flySel"><option value="1">Fly anywhere (standard)</option><option value="0">Keep sliding</option></select>
+      </label>
+    </div>
+    <p id="settingsInfo" class="muted small hidden"></p>
+    <button id="startBtn" class="primary">Start game</button>
+    <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+    <button id="leaveBtn" class="link">Leave room</button>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-wrap">
+        <div id="banner" class="banner"></div>
+        <svg id="board" viewBox="-0.6 -0.6 7.2 7.2" role="img" aria-label="Morris board"></svg>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <ul id="seats" class="seats"></ul>
+          <p id="quiet" class="muted small"></p>
+          <div class="row wrap">
+            <button id="resignBtn">Resign</button>
+            <button id="rematchBtn" class="primary hidden">Play again</button>
+            <button id="toLobbyBtn" class="hidden">Change settings</button>
+          </div>
+          <p id="rematchWait" class="muted small hidden">Waiting for the host to start the next game…</p>
+        </div>
+        <div id="watchers" class="card small muted hidden"></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>The board has 24 points on three nested squares joined by lines. Each player has 9 pieces. Light moves first, and colors swap every new game.</li>
+      <li><b>Placing:</b> take turns putting one piece on any empty point until both players have placed all nine.</li>
+      <li><b>Moving:</b> then take turns sliding one of your pieces along a line to a neighbouring empty point.</li>
+      <li><b>Mills:</b> three of your pieces in a straight line along the board's lines make a mill. Each time you make one (by placing or moving), remove one of your opponent's pieces.</li>
+      <li>You can't remove a piece that sits in a mill, unless every one of their pieces is in a mill.</li>
+      <li>You can make the same mill again by moving a piece out and back in.</li>
+      <li><b>Flying:</b> when you are down to three pieces, you may move a piece to any empty point. The host can turn this off.</li>
+      <li><b>Winning:</b> reduce your opponent to two pieces, or leave them with no legal move.</li>
+      <li><b>Draw:</b> 50 moves in a row in the moving phase without a capture.</li>
+    </ul>
+    <h3>Controls</h3>
+    <ul>
+      <li>Placing: tap an empty point. Moving: tap your piece, then tap where it goes (legal spots light up). After a mill: tap the piece to remove.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
