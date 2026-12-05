@@ -10,6 +10,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Nine Men's Morris | `games/morris` | `/games/morris/` |
 | Twenty or One | `games/twentyorone` | `/games/twentyorone/` |
 | Hangman Duel | `games/hangman` | `/games/hangman/` |
+| Fleetfall | `games/fleetfall` | `/games/fleetfall/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -71,3 +72,7 @@ A chip-betting card game for 2 to 6 players (chips only, no money). Number cards
 # Hangman Duel
 
 Two-player hangman. The host picks a word length (4 to 10) and lives (5, 6, 8 or 10). Each player secretly locks in a word of that length, which must be in the English dictionary (about 275,000 words from the MIT-licensed `an-array-of-english-words` package, checked on the server). Players then alternate guessing letters (or the whole word) of each other's word; a miss costs a life. First to reveal the other's word wins; running out of lives loses. Who guesses first swaps each game.
+
+# Fleetfall
+
+Two-player hidden-fleet game on a 10×10 grid. Each player secretly places five ships (5, 4, 3, 3, 2) by hand or at random (host option: ships may not touch), then players alternate single shots. Hits, misses and sinkings are shown; a sunk ship's shape is revealed. First to sink the whole enemy fleet wins. Fleets stay on the server until the game ends. Who fires first swaps each game.
