@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Twenty or One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo">20</span>Twenty or One</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Build an equation. Bet high or low.</h1>
+    <p class="muted">A betting card game for 2 to 6 players, played with chips only. Make an equation from your number cards and aim for exactly 20 or exactly 1. Bet, raise, bluff, and take the pot.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card narrow hidden">
+    <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+    <p class="muted">Share this link with friends:</p>
+    <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+    <h3>People</h3>
+    <ul id="lobbyPeople" class="people"></ul>
+    <p class="muted small">2 to 6 players. Anyone who joins after the start watches.</p>
+    <div id="hostSettings" class="settings">
+      <label>Starting chips
+        <select id="chipsSel"><option>10</option><option selected>20</option><option>30</option></select>
+      </label>
+      <label>Hands
+        <select id="handsSel"><option>6</option><option selected>12</option><option>20</option></select>
+      </label>
+    </div>
+    <p id="settingsInfo" class="muted small hidden"></p>
+    <button id="startBtn" class="primary">Start game</button>
+    <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+    <button id="leaveBtn" class="link">Leave room</button>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="table">
+      <div class="status">
+        <div><div class="muted small" id="handLabel"></div><div id="phaseLabel" class="phase"></div></div>
+        <div class="pot"><div class="muted small">Pot</div><div id="pot" class="pot-num">0</div></div>
+      </div>
+      <div class="timer"><div id="timerBar"></div></div>
+      <div id="seats" class="seats"></div>
+
+      <div id="myArea" class="card mine-area">
+        <div class="row between"><h3>Your cards</h3><span id="myChips" class="muted"></span></div>
+        <div id="myCards" class="cards"></div>
+        <div id="betBox" class="bet hidden">
+          <div class="row wrap">
+            <button id="foldBtn">Fold</button>
+            <button id="checkBtn">Check</button>
+            <button id="callBtn" class="primary">Call</button>
+          </div>
+          <div class="row wrap">
+            <input id="betAmt" type="number" min="1" step="1" inputmode="numeric">
+            <button id="betBtn">Bet</button>
+            <span id="betHint" class="muted small"></span>
+          </div>
+        </div>
+        <div id="buildBox" class="build hidden">
+          <p class="muted small">Tap your cards to fill the slots in order, choose the operators, then pick High (closest to 20) or Low (closest to 1). × and ÷ are worked out before + and −.</p>
+          <div id="eqRow" class="eq"></div>
+          <div class="row wrap">
+            <span id="eqValue" class="eq-value">= ?</span>
+            <button id="clearEq" class="link">Clear</button>
+          </div>
+          <div class="row wrap">
+            <button id="lowBtn" class="side-btn">Low: aim for 1</button>
+            <button id="highBtn" class="side-btn">High: aim for 20</button>
+          </div>
+          <p id="eqError" class="err small"></p>
+        </div>
+        <div id="submittedBox" class="hidden">
+          <p id="submittedText"></p>
+          <button id="changeBtn" class="link">Change my equation</button>
+        </div>
+        <p id="watchNote" class="muted small hidden">You are watching this game.</p>
+      </div>
+
+      <div id="resultBox" class="card hidden"></div>
+      <div id="overBox" class="card hidden">
+        <h3 id="winner"></h3>
+        <div class="row wrap">
+          <button id="againBtn" class="primary">Play again</button>
+          <button id="toLobbyBtn">Change settings</button>
+        </div>
+        <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+      </div>
+      <div class="card"><h3>Table talk</h3><ul id="log" class="log"></ul></div>
+      <button id="leaveBtn2" class="link">Leave room</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Cards:</b> number cards 0 to 10 in four metals, Gold, Silver, Bronze and Stone (best to worst). The deck also has 4 × cards and 4 √ cards.</li>
+      <li>Everyone always holds three operators: <b>+ − ÷</b>.</li>
+      <li><b>Each hand:</b> everyone antes 1 chip. You get 1 hidden number card (only you see it) and 2 face-up number cards.</li>
+      <li>If you draw a <b>×</b> or <b>√</b>, it goes face up in front of you and you draw again until you get a number. A × replaces one of your + − ÷ (you pick which). A √ must be put on one of your numbers.</li>
+      <li><b>Betting round 1</b>, then everyone still in gets 1 more face-up number card, then <b>betting round 2</b>. Check, bet, call, raise or fold. No one can put in more per round than the smallest stack still in the hand, so everyone can always call.</li>
+      <li><b>Build:</b> use all 4 numbers and 3 operators (plus any √) to make an equation, then secretly pick <b>High</b> (closest to 20) or <b>Low</b> (closest to 1). × and ÷ are worked out before + and −.</li>
+      <li><b>Showdown:</b> the best High and the best Low split the pot (the odd chip goes High). If everyone picked the same side, the best one takes it all.</li>
+      <li><b>Ties:</b> for High, the player with the highest card wins; for Low, the lowest card. Same number? The better metal wins.</li>
+      <li>Run out of chips and you're out. The game ends when one player has all the chips, or after the last hand (most chips wins).</li>
+      <li>Take too long and you check (or fold if there's a bet). Don't finish an equation in time and you fold.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

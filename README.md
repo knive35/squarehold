@@ -8,6 +8,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Gomoku | `games/gomoku` | `/games/gomoku/` |
 | Hexrecall | `games/hexrecall` | `/games/hexrecall/` |
 | Nine Men's Morris | `games/morris` | `/games/morris/` |
+| Twenty or One | `games/twentyorone` | `/games/twentyorone/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -61,3 +62,7 @@ A memory and arithmetic race for 2 to 6 players. Each round, 19 numbers (1 to 9)
 # Nine Men's Morris
 
 The classic two-player mill game with standard rules: place 9 pieces each, then slide along the lines; every mill (three in a row) removes an opposing piece that isn't in a mill (unless all are). At three pieces you may fly anywhere (host can turn this off). Win by reducing the opponent to two pieces or leaving them with no move; 50 moving-phase moves without a capture is a draw. First two people play, others watch; colors swap each game.
+
+# Twenty or One
+
+A chip-betting card game for 2 to 6 players (chips only, no money). Number cards 0 to 10 come in four metals (Gold > Silver > Bronze > Stone); the deck also has × and √ cards. Each hand: ante 1, one hidden and two open number cards, a betting round, one more open card, a second betting round. Everyone then builds an equation from all 4 numbers with + − ÷ (a × replaces one of them; each √ goes on a number) and secretly picks High (closest to 20) or Low (closest to 1). Best High and best Low split the pot. No one may bet more per round than the smallest stack in the hand, so there are no side pots. Ends when one player has every chip or after 6/12/20 hands.
