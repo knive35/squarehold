@@ -1,0 +1,10 @@
+{
+  "title": "Gomoku",
+  "tagline": "Five in a row wins.",
+  "description": "The classic two-player stone game. Line up five before your rival does, or switch on Blind mode and play from memory.",
+  "players": "2",
+  "minutes": "5 to 15",
+  "tags": ["Strategy", "Classic", "Turn-based", "Memory"],
+  "color": "#1f7a8c",
+  "order": 2
+}
