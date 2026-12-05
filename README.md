@@ -7,6 +7,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Squarehold | `games/squarehold` | `/games/squarehold/` |
 | Gomoku | `games/gomoku` | `/games/gomoku/` |
 | Hexrecall | `games/hexrecall` | `/games/hexrecall/` |
+| Nine Men's Morris | `games/morris` | `/games/morris/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -56,3 +57,7 @@ Room options (host): board size, **Classic** or **Blind** mode (every stone look
 # Hexrecall
 
 A memory and arithmetic race for 2 to 6 players. Each round, 19 numbers (1 to 9) appear on a honeycomb for 20, 30 or 45 seconds, then turn into letters A to S and a target appears. Buzz in, then pick three neighbouring cells in a straight line that add up to the target: +1 if right, -1 if wrong, already found, not a line, or out of time (10 seconds). The round ends when every line is found or after 60 seconds without a call. Highest score after 3, 5 or 10 rounds wins.
+
+# Nine Men's Morris
+
+The classic two-player mill game with standard rules: place 9 pieces each, then slide along the lines; every mill (three in a row) removes an opposing piece that isn't in a mill (unless all are). At three pieces you may fly anywhere (host can turn this off). Win by reducing the opponent to two pieces or leaving them with no move; 50 moving-phase moves without a capture is a draw. First two people play, others watch; colors swap each game.

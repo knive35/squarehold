@@ -1,0 +1,10 @@
+{
+  "title": "Nine Men's Morris",
+  "tagline": "Line up three. Take a piece.",
+  "description": "An ancient two-player strategy game. Place nine pieces, slide them along the lines, and form rows of three to capture until your rival is down to two.",
+  "players": "2",
+  "minutes": "10 to 20",
+  "tags": ["Strategy", "Classic", "Turn-based"],
+  "color": "#8b3a2b",
+  "order": 4
+}
