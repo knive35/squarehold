@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hexrecall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Hexrecall</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Memorize the hive. Race to the sum.</h1>
+    <p class="muted">Nineteen numbers appear on a honeycomb for a few seconds, then turn into letters. A target appears. Buzz in first and name three cells in a straight line that add up to it. Right answers score, wrong ones cost you.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card narrow hidden">
+    <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+    <p class="muted">Share this link with friends:</p>
+    <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+    <h3>People</h3>
+    <ul id="lobbyPeople" class="people"></ul>
+    <p class="muted small">2 to 6 players. Anyone who joins after the start watches.</p>
+    <div id="hostSettings" class="settings">
+      <label>Rounds
+        <select id="roundsSel"><option>3</option><option selected>5</option><option>10</option></select>
+      </label>
+      <label>Memorize time
+        <select id="memSel"><option value="20">20 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option></select>
+      </label>
+    </div>
+    <p id="settingsInfo" class="muted small hidden"></p>
+    <button id="startBtn" class="primary">Start game</button>
+    <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+    <button id="leaveBtn" class="link">Leave room</button>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="play">
+        <div class="status">
+          <div><div class="muted small" id="roundLabel"></div><div id="phaseLabel" class="phase"></div></div>
+          <div class="target-box"><div class="muted small">Target</div><div id="target" class="target">?</div></div>
+        </div>
+        <div class="timer"><div id="timerBar"></div></div>
+        <svg id="board" viewBox="0 0 100 100" role="img" aria-label="Honeycomb board"></svg>
+        <div class="actions">
+          <button id="buzzBtn" class="buzz">Buzz</button>
+          <p id="hint" class="muted small center"></p>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h3>Scores</h3>
+          <ul id="scores" class="scores"></ul>
+          <p id="answersLeft" class="muted small"></p>
+        </div>
+        <div class="card">
+          <h3>Calls</h3>
+          <ul id="feed" class="feed"></ul>
+        </div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>The board is a honeycomb of 19 cells, lettered A to S. Each round every cell gets a number from 1 to 9.</li>
+      <li><b>Memorize:</b> the numbers are shown for a set time (20, 30 or 45 seconds).</li>
+      <li><b>Recall:</b> the numbers are hidden and a target number appears. Somewhere on the board there are 2 to 5 <b>lines</b> that add up to it.</li>
+      <li>A line is three cells next to each other in a straight row, in any of the three directions of the honeycomb. There are 27 possible lines.</li>
+      <li>Press <b>Buzz</b> (or the space bar). You then have 10 seconds to tap three cells. They are sent as soon as you pick the third.</li>
+      <li>A correct new line scores <b>+1</b>. A wrong sum, a line that was already found, three cells that aren't a line, or running out of time scores <b>−1</b>.</li>
+      <li>Found lines stay marked on the board. The round ends when every line is found, or after 60 seconds without a call. Then the numbers and any missed lines are shown.</li>
+      <li>Highest score after the last round wins. Ties share the win.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

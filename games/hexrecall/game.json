@@ -1,0 +1,10 @@
+{
+  "title": "Hexrecall",
+  "tagline": "Memorize the hive. Race to the sum.",
+  "description": "Nineteen numbers flash on a honeycomb, then vanish. Buzz in and name three cells in a straight line that add up to the target before your rivals do.",
+  "players": "2 to 6",
+  "minutes": "10 to 20",
+  "tags": ["Memory", "Math", "Party", "Real-time"],
+  "color": "#d99a1e",
+  "order": 3
+}
