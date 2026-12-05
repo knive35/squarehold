@@ -9,6 +9,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Hexrecall | `games/hexrecall` | `/games/hexrecall/` |
 | Nine Men's Morris | `games/morris` | `/games/morris/` |
 | Twenty or One | `games/twentyorone` | `/games/twentyorone/` |
+| Hangman Duel | `games/hangman` | `/games/hangman/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -66,3 +67,7 @@ The classic two-player mill game with standard rules: place 9 pieces each, then 
 # Twenty or One
 
 A chip-betting card game for 2 to 6 players (chips only, no money). Number cards 0 to 10 come in four metals (Gold > Silver > Bronze > Stone); the deck also has × and √ cards. Each hand: ante 1, one hidden and two open number cards, a betting round, one more open card, a second betting round. Everyone then builds an equation from all 4 numbers with + − ÷ (a × replaces one of them; each √ goes on a number) and secretly picks High (closest to 20) or Low (closest to 1). Best High and best Low split the pot. No one may bet more per round than the smallest stack in the hand, so there are no side pots. Ends when one player has every chip or after 6/12/20 hands.
+
+# Hangman Duel
+
+Two-player hangman. The host picks a word length (4 to 10) and lives (5, 6, 8 or 10). Each player secretly locks in a word of that length, which must be in the English dictionary (about 275,000 words from the MIT-licensed `an-array-of-english-words` package, checked on the server). Players then alternate guessing letters (or the whole word) of each other's word; a miss costs a life. First to reveal the other's word wins; running out of lives loses. Who guesses first swaps each game.
