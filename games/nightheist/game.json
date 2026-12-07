@@ -1,0 +1,10 @@
+{
+  "title": "Night Heist",
+  "tagline": "Steal the city blind. Trust no badge.",
+  "description": "Thieves sneak across a night-time city grabbing loot while police squads vote on every move to hunt them down. But a mole may be sitting in your squad. Scales from 3 to 14 players, with five city maps.",
+  "players": "3 to 14",
+  "minutes": "20 to 40",
+  "tags": ["Social deduction", "Hidden movement", "Teams"],
+  "color": "#ffc93c",
+  "order": 9
+}
