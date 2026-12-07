@@ -1,7 +1,7 @@
 'use strict';
 // Driftlands server: rooms by 4-letter code, 2 to 4 players, late arrivals watch.
 const crypto = require('crypto');
-const { Driftlands } = require('./game');
+const { Driftlands, OPTIONS } = require('./game');
 
 const MAX_PEOPLE = 10;
 const MAX_PLAYERS = 4;
@@ -56,7 +56,7 @@ module.exports = function attach(io) {
     socket.on('create', ({ name } = {}) => {
       if (room) return;
       const code = newCode();
-      room = { code, people: [], hostId: null, game: null, timer: null, settings: { target: 10, turnSec: 120 } };
+      room = { code, people: [], hostId: null, game: null, timer: null, settings: { target: 10, turnSec: 120, map: 'shoreline', layout: 'random', stormLimit: 9, start: 'standard', market: 4 } };
       rooms.set(code, room);
       me = { id: crypto.randomUUID(), name: cleanName(name), socketId: socket.id };
       room.people.push(me);
@@ -84,10 +84,11 @@ module.exports = function attach(io) {
       broadcast(r);
     });
 
-    socket.on('settings', ({ target, turnSec } = {}) => {
+    socket.on('settings', (s = {}) => {
       if (!room || room.hostId !== me.id || (room.game && !room.game.finished)) return;
-      if ([8, 10, 12].includes(target)) room.settings.target = target;
-      if ([60, 120, 240].includes(turnSec)) room.settings.turnSec = turnSec;
+      if ([8, 10, 12, 15].includes(s.target)) room.settings.target = s.target;
+      if ([60, 120, 240].includes(s.turnSec)) room.settings.turnSec = s.turnSec;
+      for (const k of Object.keys(OPTIONS)) if (OPTIONS[k].includes(s[k])) room.settings[k] = s[k];
       broadcast(room);
     });
 
