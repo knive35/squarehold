@@ -11,6 +11,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Twenty or One | `games/twentyorone` | `/games/twentyorone/` |
 | Hangman Duel | `games/hangman` | `/games/hangman/` |
 | Fleetfall | `games/fleetfall` | `/games/fleetfall/` |
+| Driftlands | `games/driftlands` | `/games/driftlands/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -76,3 +77,7 @@ Two-player hangman. The host picks a word length (4 to 10) and lives (5, 6, 8 or
 # Fleetfall
 
 Two-player hidden-fleet game on a 10×10 grid. Each player secretly places five ships (5, 4, 3, 3, 2) by hand or at random (host option: ships may not touch), then players alternate single shots. Hits, misses and sinkings are shown; a sunk ship's shape is revealed. First to sink the whole enemy fleet wins. Fleets stay on the server until the game ends. Who fires first swaps each game.
+
+# Driftlands
+
+An original settle-and-trade strategy game for 2 to 4 players on a 22-tile hex island (rows of 4-5-4-5-4). Tiles give reed, clay, fruit, salt or copper; two marshes give nothing. Setup is snake order: each player places a camp on a corner and a path beside it, twice; the second camp collects starting goods. Each turn roll two dice: matching tiles pay 1 good per camp and 2 per town. On a 7, anyone holding over 9 goods loses half at random, and the roller moves the storm (which blocks its tile) and takes a random good from a neighbour. Build paths (reed + clay), camps (reed + clay + fruit + salt, 1 point), towns (2 fruit + 3 copper, 2 points) and monuments (2 salt + 2 copper + clay, 1 point, max 2). The longest unbroken trail of 5+ paths is worth 2 points. Trade 4:1 at the market (3:1 once you own a town) or offer trades to other players. First to the target (8/10/12) wins. Turn timers (1/2/4 min) auto-play for idle players.
