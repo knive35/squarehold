@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Cornerstone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"><i></i><i></i><i></i></span>Cornerstone</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Touch corners. Claim the garden.</h1>
+    <p class="muted">A tile-laying strategy game for 2 to 4 players. Every colour has 21 stone shapes. Each new stone must touch your colour only at a corner, never along a side. Squeeze rivals out and cover the most ground.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(2 to 4)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <div id="castBox" class="cast"></div>
+        <button id="startBtn" class="primary">Start game</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Garden</h3>
+        <div id="boardPick" class="board-pick"></div>
+        <div id="hostSettings" class="settings">
+          <label>Board size
+            <select data-opt="size"><option value="14">Small (14)</option><option value="17">Medium (17)</option><option value="20">Large (20)</option></select>
+          </label>
+          <label>With 2 players
+            <select data-opt="twoMode"><option value="four">Each plays two colours</option><option value="duo">One colour each (duel)</option></select>
+          </label>
+          <label>Scoring
+            <select data-opt="scoring"><option value="classic">Minus squares left, bonus for using all</option><option value="count">Squares covered</option></select>
+          </label>
+          <label>Stone set
+            <select data-opt="set"><option value="full">All 21 shapes</option><option value="quick">Quick: 9 small shapes</option></select>
+          </label>
+          <label>Turn timer
+            <select data-opt="turnSec"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-col">
+        <div id="banner" class="banner"></div>
+        <div class="timer"><div id="timerBar"></div></div>
+        <div class="board-wrap"><svg id="board" role="img" aria-label="Board"></svg></div>
+        <div class="controls row wrap">
+          <button id="rotBtn" title="Rotate (R)">↻ Rotate</button>
+          <button id="flipBtn" title="Flip (F)">⇋ Flip</button>
+          <button id="placeBtn" class="primary hidden">Place here</button>
+          <span class="muted small">Pick a stone, then tap the board. R rotates, F flips, Esc cancels.</span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card"><ul id="players" class="players"></ul></div>
+        <div class="card">
+          <div class="row between"><h3 id="trayTitle">Your stones</h3><span id="trayInfo" class="muted small"></span></div>
+          <div id="tray" class="tray"></div>
+        </div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><ul id="log" class="log"></ul></div>
+        <div class="row wrap"><button id="resignBtn" class="link">Stop playing</button><button id="leaveBtn2" class="link">Leave room</button></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>Each colour has the same 21 stone shapes, made of 1 to 5 squares. With 4 players everyone plays one colour. With 3, each player has one colour. With 2, each player plays two colours, or one each in the duel mode.</li>
+      <li>Colours take turns placing one stone. Your <b>first stone</b> must cover your starting corner, marked on the board.</li>
+      <li>After that, every new stone must touch at least one stone of <b>your colour at a corner</b>, and may <b>never touch your colour along a side</b>. Touching other colours is fine.</li>
+      <li>You can rotate and flip stones. A colour with no legal move is out; the rest keep playing until nobody can move.</li>
+      <li><b>Classic scoring:</b> minus one point per square you didn't place. Place every stone for +15, or +20 if the last one was the single square.</li>
+      <li><b>Count scoring:</b> one point per square you covered.</li>
+      <li>Gardens: Open Meadow, Moon Lake (a pond in the middle), Crossroads (a plus-shaped board), Diamond (a turned square). Run out of time and the game places your biggest stone for you.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="shapes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

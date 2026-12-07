@@ -1,0 +1,10 @@
+{
+  "title": "Cornerstone",
+  "tagline": "Touch corners. Claim the garden.",
+  "description": "Lay glossy stone shapes on a garden board. Each new stone must touch your colour only at a corner, never along a side. Squeeze rivals out and cover the most ground. Four gardens, duel mode and two scoring styles.",
+  "players": "2 to 4",
+  "minutes": "15 to 30",
+  "tags": ["Strategy", "Tiles", "Territory"],
+  "color": "#e2503a",
+  "order": 10
+}
