@@ -13,6 +13,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Fleetfall | `games/fleetfall` | `/games/fleetfall/` |
 | Driftlands | `games/driftlands` | `/games/driftlands/` |
 | Night Heist | `games/nightheist` | `/games/nightheist/` |
+| Cornerstone | `games/cornerstone` | `/games/cornerstone/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -137,3 +138,24 @@ Other host options:
 | Squad speed | 1 to 3 |
 | Witness sightings | Every thief's corner is revealed every 3 or 5 rounds, or never |
 | Arrests | Police seize the thief's loot or not |
+
+# Cornerstone
+
+An original corner-touch tile-laying game for 2 to 4 players. Each colour has the 21 shapes made of 1 to 5 squares (`public/shapes.js`, shared by the server and the browser).
+
+- Your first stone covers your starting corner.
+- After that, each new stone must touch your own colour at a corner, and never along a side.
+- A colour with no legal move is out. The game ends when no colour can move.
+- Players rotate and flip stones, see a live ghost that shows whether the move is legal, and see dots marking the corners where their colour can grow.
+- If the turn timer runs out, the game places your biggest legal stone for you.
+
+Host options:
+
+| Option | Choices |
+| --- | --- |
+| Garden | Open Meadow, Moon Lake (pond in the middle), Crossroads (plus shape), Diamond |
+| Board size | 14, 17 or 20 |
+| 2 players | Each plays two colours, or a duel with one colour each starting inland |
+| Scoring | Classic (minus squares left; +15 for placing everything, +20 if the last stone was the single square) or squares covered |
+| Stone set | All 21 shapes, or a quick set of the 9 smallest |
+| Turn timer | 30 seconds, 1 minute or 2 minutes |

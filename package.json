@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node games/squarehold/test/game.test.js && node games/gomoku/test/gomoku.test.js && node games/hexrecall/test/hexrecall.test.js && node games/morris/test/morris.test.js && node games/twentyorone/test/twentyorone.test.js && node games/hangman/test/hangman.test.js && node games/fleetfall/test/fleetfall.test.js && node games/driftlands/test/driftlands.test.js && node games/nightheist/test/nightheist.test.js"
+    "test": "node games/squarehold/test/game.test.js && node games/gomoku/test/gomoku.test.js && node games/hexrecall/test/hexrecall.test.js && node games/morris/test/morris.test.js && node games/twentyorone/test/twentyorone.test.js && node games/hangman/test/hangman.test.js && node games/fleetfall/test/fleetfall.test.js && node games/driftlands/test/driftlands.test.js && node games/nightheist/test/nightheist.test.js && node games/cornerstone/test/cornerstone.test.js"
   },
   "author": "",
   "license": "ISC",
