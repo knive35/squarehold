@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Driftlands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Driftlands</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Settle the shore. Trade your way to ten.</h1>
+    <p class="muted">A settle-and-trade strategy game for 2 to 4 players. Place camps on the corners of a hex island, link them with paths, collect goods when the dice call your tiles, trade with rivals, and steer the storm onto whoever's ahead.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card narrow hidden">
+    <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+    <p class="muted">Share this link with friends:</p>
+    <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+    <h3>People</h3>
+    <ul id="lobbyPeople" class="people"></ul>
+    <p class="muted small">2 to 4 players. Anyone who joins after the start watches.</p>
+    <div id="hostSettings" class="settings">
+      <label>Points to win
+        <select id="targetSel"><option>8</option><option selected>10</option><option>12</option></select>
+      </label>
+      <label>Turn timer
+        <select id="timerSel"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="240">4 minutes</option></select>
+      </label>
+    </div>
+    <p id="settingsInfo" class="muted small hidden"></p>
+    <button id="startBtn" class="primary">Start game</button>
+    <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+    <button id="leaveBtn" class="link">Leave room</button>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-col">
+        <div id="banner" class="banner"></div>
+        <div class="timer"><div id="timerBar"></div></div>
+        <svg id="board" role="img" aria-label="Island board"></svg>
+        <div id="victimBox" class="card hidden">
+          <p>Take a good from:</p>
+          <div id="victims" class="row wrap"></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <ul id="players" class="players"></ul>
+        </div>
+        <div id="myBox" class="card">
+          <div class="row between"><h3>Your goods</h3><span id="dice" class="dice"></span></div>
+          <div id="hand" class="hand"></div>
+          <div class="row wrap">
+            <button id="rollBtn" class="primary">Roll dice</button>
+            <button id="endBtn">End turn</button>
+          </div>
+          <div id="buildRow" class="builds"></div>
+          <p id="modeHint" class="muted small"></p>
+          <details id="marketBox">
+            <summary>Market and trading</summary>
+            <div class="trade">
+              <p class="small"><b>Market</b> <span id="rateTxt" class="muted"></span></p>
+              <div class="row wrap">
+                <select id="bankGive"></select><span>for</span><select id="bankGet"></select>
+                <button id="bankBtn">Trade</button>
+              </div>
+              <p class="small"><b>Offer to players</b></p>
+              <div id="offerGrid" class="offer-grid"></div>
+              <div class="row wrap"><button id="offerBtn">Send offer</button><button id="cancelOfferBtn" class="link hidden">Withdraw offer</button></div>
+            </div>
+          </details>
+        </div>
+        <div id="incoming" class="card hidden"></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><ul id="log" class="log"></ul></div>
+        <div class="row wrap"><button id="resignBtn" class="link">Resign</button><button id="leaveBtn2" class="link">Leave room</button></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>The island:</b> 22 hex tiles. Reedbeds give <b>reed</b>, clay pits <b>clay</b>, orchards <b>fruit</b>, salt flats <b>salt</b> and mines <b>copper</b>. The two marshes give nothing. Each tile has a number from 2 to 12.</li>
+      <li><b>Setup:</b> in order, then in reverse order, each player places a <b>camp</b> on a tile corner and a <b>path</b> on an edge touching it. Your second camp gives you one good from each tile around it.</li>
+      <li>Camps can never be on a corner right next to another camp.</li>
+      <li><b>Your turn:</b> roll two dice. Every tile with that number gives each camp on its corners 1 good, and each town 2.</li>
+      <li><b>Roll of 7: the storm.</b> Anyone holding more than 9 goods loses half of them at random. You move the storm to another tile (it stops that tile producing) and take a random good from a player with a camp or town on it.</li>
+      <li><b>Build</b> (any number of times after rolling):
+        <ul>
+          <li>Path: reed + clay. It must join your own path, camp or town, and can't pass through a rival's camp or town.</li>
+          <li>Camp (1 point): reed + clay + fruit + salt, on a corner your path reaches.</li>
+          <li>Town (2 points): 2 fruit + 3 copper, upgrading one of your camps. Towns produce double.</li>
+          <li>Monument (1 point): 2 salt + 2 copper + clay. Up to 2 each.</li>
+        </ul>
+      </li>
+      <li><b>Long Trail:</b> the first player with an unbroken run of 5 or more paths gets 2 points, until someone builds a longer one. A rival's camp in the middle breaks a run.</li>
+      <li><b>Trading:</b> on your turn trade 4 of one good for 1 of another at the market (3 for 1 once you own a town), or offer a trade to the other players. Anyone can accept it.</li>
+      <li>Reach the target score (10 by default) to win. Run out of turn time and the game rolls and ends your turn for you.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
