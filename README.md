@@ -14,6 +14,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Driftlands | `games/driftlands` | `/games/driftlands/` |
 | Night Heist | `games/nightheist` | `/games/nightheist/` |
 | Cornerstone | `games/cornerstone` | `/games/cornerstone/` |
+| Fivefold | `games/fivefold` | `/games/fivefold/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -158,4 +159,28 @@ Host options:
 | 2 players | Each plays two colours, or a duel with one colour each starting inland |
 | Scoring | Classic (minus squares left; +15 for placing everything, +20 if the last stone was the single square) or squares covered |
 | Stone set | All 21 shapes, or a quick set of the 9 smallest |
+| Turn timer | 30 seconds, 1 minute or 2 minutes |
+
+# Fivefold
+
+An original team card-and-board game for 2 to 12 players. The board is 10x10 and shows every non-jack card from two decks twice, laid out in a spiral or shuffled. The four gold corners are free and count for every team.
+
+- **Teams:** players sit in alternating teams: Ember, Tide and Grove.
+- **Hand size** depends on the player count: 7 cards for 2 players, down to 3 for 10 to 12.
+- **Your turn:** play a card and place a chip on a matching open space, then draw.
+- **Jacks:**
+  - Wild jacks (♦ ♣) go on any open space.
+  - Cut jacks (♠ ♥) remove an opposing chip that isn't in a finished line.
+- **Lines:** a finished line locks its chips. A team's next line may reuse one chip from an earlier line.
+- **Dead cards:** if both spaces for a card are taken, you can swap it, once per turn.
+- **Timer:** if your turn runs out, the game plays a random card for you.
+
+Host options:
+
+| Option | Choices |
+| --- | --- |
+| Teams | Auto (3 for 3 or 9 players, else 2), 2 or 3 |
+| Lines to win | Auto (2 with two teams, 1 with three), 1, 2 or 3 |
+| Line length | 5, or 4 for a quick game |
+| Board | Spiral or shuffled |
 | Turn timer | 30 seconds, 1 minute or 2 minutes |

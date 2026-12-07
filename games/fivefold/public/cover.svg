@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1f6b4f"/><stop offset="1" stop-color="#0f3f2e"/></radialGradient>
+    <radialGradient id="e" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".6" stop-color="#e4572e"/><stop offset="1" stop-color="#8f2a0f"/></radialGradient>
+    <radialGradient id="t" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#7fb8ff"/><stop offset=".6" stop-color="#2d7dd2"/><stop offset="1" stop-color="#123f73"/></radialGradient>
+    <g id="c"><rect width="36" height="36" rx="4" fill="#fffdf6" stroke="#c9bb98"/></g>
+  </defs>
+  <rect width="400" height="240" fill="#6b4423"/><rect x="8" y="8" width="384" height="224" rx="10" fill="url(#felt)"/>
+  <g font-family="sans-serif" font-weight="700">
+    <use href="#c" x="40" y="30"/><text x="45" y="45" font-size="11" fill="#c8312b">7</text><text x="62" y="60" font-size="16" fill="#c8312b">♥</text>
+    <use href="#c" x="80" y="70"/><text x="85" y="85" font-size="11" fill="#1d2430">Q</text><text x="102" y="100" font-size="16" fill="#1d2430">♠</text>
+    <use href="#c" x="120" y="110"/><text x="125" y="125" font-size="11" fill="#c8312b">2</text><text x="142" y="140" font-size="16" fill="#c8312b">♦</text>
+    <use href="#c" x="160" y="150"/><text x="165" y="165" font-size="11" fill="#1d2430">K</text><text x="182" y="180" font-size="16" fill="#1d2430">♣</text>
+    <use href="#c" x="200" y="190"/>
+    <use href="#c" x="240" y="30"/><use href="#c" x="280" y="30"/><use href="#c" x="320" y="30"/><use href="#c" x="240" y="70"/><use href="#c" x="280" y="70"/><use href="#c" x="320" y="70"/>
+  </g>
+  <g><circle cx="58" cy="48" r="14" fill="url(#e)" stroke="#fff" stroke-width="2"/><circle cx="98" cy="88" r="14" fill="url(#e)" stroke="#fff" stroke-width="2"/><circle cx="138" cy="128" r="14" fill="url(#e)" stroke="#fff" stroke-width="2"/><circle cx="178" cy="168" r="14" fill="url(#e)" stroke="#fff" stroke-width="2"/><circle cx="218" cy="208" r="14" fill="url(#e)" stroke="#ffd45a" stroke-width="3"/></g>
+  <line x1="58" y1="48" x2="218" y2="208" stroke="#e4572e" stroke-width="8" stroke-linecap="round" opacity=".45"/>
+  <g><circle cx="258" cy="48" r="14" fill="url(#t)" stroke="#fff" stroke-width="2"/><circle cx="298" cy="48" r="14" fill="url(#t)" stroke="#fff" stroke-width="2"/><circle cx="298" cy="88" r="14" fill="url(#t)" stroke="#fff" stroke-width="2"/></g>
+  <g transform="translate(300 150) rotate(-10)"><rect width="56" height="78" rx="6" fill="#1a1d2c" stroke="#000"/><text x="28" y="44" text-anchor="middle" font-size="26" fill="#ffe08a">✦</text><text x="28" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe08a" font-family="sans-serif">WILD</text></g>
+</svg>
