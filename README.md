@@ -12,6 +12,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Hangman Duel | `games/hangman` | `/games/hangman/` |
 | Fleetfall | `games/fleetfall` | `/games/fleetfall/` |
 | Driftlands | `games/driftlands` | `/games/driftlands/` |
+| Night Heist | `games/nightheist` | `/games/nightheist/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -93,3 +94,46 @@ Host setup options in the lobby (with Classic, Quick game, Epic and Friendly pre
 | Storm on a 7 | Lose half above 7, 9 or 12 goods, or nobody loses goods |
 | Starting goods | From the second camp, from both camps, or second camp plus a starter kit |
 | Market rate | 4:1 or 3:1 (owning a town takes 1 off) |
+
+# Night Heist
+
+An original hidden-movement heist for 3 to 14 players, inspired by the thieves and corrupt police match in season 2 of The Devil's Plan. Everyone knows who the thieves are. The rest are police in colour squads, and a few officers are secretly moles who know the thieves and share their hidden chat.
+
+How a round works:
+
+- **Thieves** each secretly move along streets or through thief-only tunnels, grabbing the loot on every corner they pass. They can't step onto a squad. A vault holds 3 loot, but cracking one sounds an alarm everyone hears.
+- **Police**: every officer votes on where their squad drives and whether to **search** or **arrest** there. The most popular vote wins.
+  - A search shows only that squad the rounds when a thief stood on that corner.
+  - An arrest catches every thief on that corner.
+
+Thieves win by reaching the loot target. Police win by arresting every thief, or when dawn comes. At the end, each squad votes on its mole. A mole named by more than half their squad loses their share of a thief win. Chat channels: everyone, each squad, and the hidden hideout chat.
+
+Roles scale with the player count (the host can override any of them):
+
+| Players | Thieves | Squads | Moles | Loot target |
+| --- | --- | --- | --- | --- |
+| 3-5 | 1 | 1-2 | 0 | 8 |
+| 6-9 | 2 | 2 | 1 | 12 |
+| 10 | 2 | 3 | 2 | 12 |
+| 11-14 | 3 | 3 | 2 | 16 |
+
+Maps (`games/nightheist/maps.js`, drawn as text so new ones are easy to add):
+
+| Map | Corners | What makes it different |
+| --- | --- | --- |
+| Harbor District | 52 | The original layout |
+| Midnight Museum | 51 | Walled galleries with air ducts |
+| Old Town Canals | 54 | A canal crossed by 3 bridges, with sewers underneath |
+| Skyline Rooftops | 39 | Rooftops with long diagonals and ziplines |
+| Grand Casino | 28 | Compact, for small groups |
+
+Other host options:
+
+| Option | Choices |
+| --- | --- |
+| Rounds | 10, 15 or 20 |
+| Time per phase | 30, 60 or 90 seconds |
+| Thief speed | 1 to 3 |
+| Squad speed | 1 to 3 |
+| Witness sightings | Every thief's corner is revealed every 3 or 5 rounds, or never |
+| Arrests | Police seize the thief's loot or not |

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Night Heist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Night Heist</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Steal the city blind. Trust no badge.</h1>
+    <p class="muted">A hidden-movement heist for 3 to 14 players. Thieves sneak across the city grabbing loot. Police squads hunt them by voting on every move, but a mole may be sitting in your squad, feeding the thieves.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>People <span id="peopleCount" class="muted small"></span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <div id="castBox" class="cast"></div>
+        <button id="startBtn" class="primary">Start the heist</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>City map</h3>
+        <div id="mapPick" class="map-pick"></div>
+        <div id="mapPreview" class="map-preview"></div>
+        <h3>Game setup</h3>
+        <div id="hostSettings" class="settings">
+          <label>Rounds until dawn
+            <select data-opt="rounds"><option value="10">10 (quick)</option><option value="15">15</option><option value="20">20 (long night)</option></select>
+          </label>
+          <label>Time per phase
+            <select data-opt="phaseSec"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option></select>
+          </label>
+          <label>Thieves
+            <select data-opt="thieves"><option value="auto">Auto (by player count)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </label>
+          <label>Police squads
+            <select data-opt="teams"><option value="auto">Auto (by player count)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </label>
+          <label>Moles in the police
+            <select data-opt="moles"><option value="auto">Auto (by player count)</option><option value="none">None</option><option value="1">1</option><option value="2">2</option></select>
+          </label>
+          <label>Witness sightings
+            <select data-opt="sightings"><option value="0">Never</option><option value="3">Every 3 rounds</option><option value="5">Every 5 rounds</option></select>
+          </label>
+          <label>Thief speed
+            <select data-opt="thiefSpeed"><option value="1">1 step</option><option value="2">2 steps</option><option value="3">3 steps</option></select>
+          </label>
+          <label>Squad speed
+            <select data-opt="policeSpeed"><option value="1">1 street</option><option value="2">2 streets</option><option value="3">3 streets</option></select>
+          </label>
+          <label>On arrest
+            <select data-opt="confiscate"><option value="true">Police seize the thief's loot</option><option value="false">The thief's loot still counts</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-col">
+        <div class="hud">
+          <div class="stat"><span class="muted small">Round</span><b id="roundTxt"></b></div>
+          <div class="stat grow"><span class="muted small">Loot stolen</span>
+            <div class="lootbar"><div id="lootFill"></div><span id="lootTxt"></span></div></div>
+          <div class="stat"><span class="muted small">Phase</span><b id="phaseTxt"></b></div>
+        </div>
+        <div class="timer"><div id="timerBar"></div></div>
+        <div id="banner" class="banner"></div>
+        <div class="board-wrap"><svg id="board" role="img" aria-label="City map"></svg></div>
+        <div class="legend small muted" id="legend"></div>
+      </div>
+      <aside class="side">
+        <div id="roleCard" class="role-card"></div>
+        <div id="actionBox" class="card"></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <ul id="results" class="results"></ul>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card">
+          <div class="tabs" id="chatTabs"></div>
+          <ul id="chatLog" class="chat"></ul>
+          <form id="chatForm" class="row"><input id="chatInput" maxlength="200" placeholder="Message…" autocomplete="off"><button>Send</button></form>
+        </div>
+        <div class="card"><h3>Crew and squads</h3><div id="players"></div></div>
+        <div class="card"><h3>Police radio</h3><ul id="log" class="log"></ul></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Roles</b> are dealt in secret. Everyone knows who the <b>thieves</b> are. Everyone else is <b>police</b>, split into colour squads. A few officers are secretly <b>moles</b> working for the thieves. Thieves and moles know each other and share a hidden chat.</li>
+      <li><b>Size scales with the group:</b> 1 thief up to 5 players, 2 up to 10, then 3. Squads and moles scale the same way (the host can override).</li>
+      <li><b>Hideouts:</b> each thief secretly starts at least 3 streets from the police station. All squads start at the station.</li>
+      <li><b>Thieves' turn:</b> each thief secretly moves up to 2 steps (host option) along streets or through <b>tunnels</b> (dashed lines, thieves only). They can't step onto a squad. Loot on every corner they pass is grabbed. Vaults hold 3 loot but sound an <b>alarm</b> everyone hears.</li>
+      <li><b>Police turn:</b> every officer votes where their squad drives (up to 2 streets) and whether to <b>search</b> or <b>arrest</b> there. The most popular vote wins.
+        <ul>
+          <li><b>Search</b> shows the squad which rounds a thief stood on that corner. A thief there this round means they're there now.</li>
+          <li><b>Arrest</b> catches every thief on that corner. Police seize their loot (host option).</li>
+        </ul>
+      </li>
+      <li>Search results go only to that squad. Squads can share them in the open chat, or lie. So can moles.</li>
+      <li><b>Witnesses</b> reveal every thief's corner every few rounds (host option).</li>
+      <li><b>Thieves win</b> by stealing the target amount of loot. <b>Police win</b> by arresting every thief, or if dawn comes first.</li>
+      <li><b>Unmasking:</b> at the end, each squad votes on who its mole was. A mole named by more than half their squad loses their share of a thief win.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
