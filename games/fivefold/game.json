@@ -1,0 +1,10 @@
+{
+  "title": "Fivefold",
+  "tagline": "Play a card. Claim a space. Make five.",
+  "description": "A team card-and-board game. Every card matches two spaces on a 10x10 board. Drop chips, cut rivals with jacks, and be first to finish your lines of five. 2 to 12 players in 2 or 3 teams.",
+  "players": "2 to 12",
+  "minutes": "20 to 40",
+  "tags": ["Cards", "Teams", "Five in a row"],
+  "color": "#1f6b4f",
+  "order": 11
+}
