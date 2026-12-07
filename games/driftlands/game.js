@@ -12,13 +12,28 @@ const COST = {
   monument: { salt: 2, copper: 2, clay: 1 },
 };
 const LIMITS = { path: 15, camp: 5, town: 4, monument: 2 };
-const ROWS = [4, 5, 4, 5, 4]; // staggered island, 22 tiles
+// Island layouts. '#' is a tile; odd rows sit half a hex to the left.
+const MAPS = {
+  shoreline: { name: 'Shoreline', rows: ['####', '#####', '####', '#####', '####'] },
+  cove: { name: 'Little Cove', rows: ['###', '####', '###', '####', '###'] },
+  shelf: { name: 'Great Shelf', rows: ['#####', '######', '#####', '######', '#####'] },
+  twin: { name: 'Twin Isles', rows: ['##..##', '###.###', '######', '###.###', '##..##'] },
+  lagoon: { name: 'Lagoon Ring', rows: ['.###', '#####', '##.##', '#..##', '##.##', '#####', '.###'] },
+};
+const OPTIONS = {
+  map: Object.keys(MAPS),
+  layout: ['random', 'balanced'],
+  stormLimit: [0, 7, 9, 12],
+  start: ['standard', 'both', 'kit'],
+  market: [4, 3],
+};
 
 // ---------- board geometry ----------
-function geometry() {
+function geometry(rows) {
   const tiles = [];
-  ROWS.forEach((n, r) => {
-    for (let c = 0; c < n; c++) {
+  rows.forEach((line, r) => {
+    for (let c = 0; c < line.length; c++) {
+      if (line[c] !== '#') continue;
       const x = Math.sqrt(3) * (c - (r % 2 ? 0.5 : 0)), y = 1.5 * r;
       tiles.push({ r, c, x, y });
     }
@@ -52,7 +67,8 @@ function geometry() {
   tiles.forEach((t, i) => { t.near = tiles.map((u, j) => (j !== i && u.corners.filter((v) => t.corners.includes(v)).length === 2 ? j : -1)).filter((j) => j >= 0); });
   return { tiles, vertices, edges };
 }
-const GEO = geometry();
+const GEOS = Object.fromEntries(Object.entries(MAPS).map(([k, m]) => [k, geometry(m.rows)]));
+const GEO = GEOS.shoreline;
 
 function mulberry32(a) {
   return () => {
@@ -64,15 +80,48 @@ function mulberry32(a) {
 }
 const shuffle = (arr, rand) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
 
-function makeMap(rand) {
-  const kinds = shuffle(['reedbed', 'claypit', 'orchard', 'saltflat', 'mine'].flatMap((k) => [k, k, k, k]).concat(['marsh', 'marsh']), rand);
-  const nums = [2, 3, 3, 4, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 10, 11, 11, 12];
-  for (;;) {
+// Number tokens are dealt from this list in order, so every size gets a fair spread.
+const NUMBERS = [6, 8, 5, 9, 4, 10, 3, 11, 2, 12, 5, 9, 4, 10, 3, 11, 6, 8, 4, 10, 5, 9, 3, 11, 2, 12, 6, 8, 5, 9, 4, 10];
+const KINDS = ['reedbed', 'claypit', 'orchard', 'saltflat', 'mine'];
+
+// layout 'random': only keeps 6s and 8s apart. 'balanced': also no two tiles of the
+// same kind side by side, and no equal numbers side by side.
+function makeMap(rand, geo = GEO, layout = 'random') {
+  const n = geo.tiles.length, marsh = n >= 25 ? 3 : 2, prod = n - marsh;
+  const pool = [...Array(prod)].map((_, i) => KINDS[i % 5]).concat(Array(marsh).fill('marsh'));
+  const nums = NUMBERS.slice(0, prod);
+  const hot = (x) => x === 6 || x === 8;
+  const near = (i) => geo.tiles[i].near;
+  for (let attempt = 0; ; attempt++) {
+    let kinds = shuffle(pool.slice(), rand);
+    if (layout === 'balanced' && attempt < 400) {
+      // Backtracking fill so no two neighbours share a kind.
+      const left = {}; pool.forEach((k) => { left[k] = (left[k] || 0) + 1; });
+      const out = Array(n).fill(null);
+      let steps = 0;
+      const fill = (i) => {
+        if (i === n) return true;
+        if (++steps > 20000) return false;
+        for (const k of shuffle(Object.keys(left), rand)) {
+          if (!left[k] || near(i).some((j) => out[j] === k)) continue;
+          out[i] = k; left[k]--;
+          if (fill(i + 1)) return true;
+          out[i] = null; left[k]++;
+        }
+        return false;
+      };
+      if (!fill(0)) continue;
+      kinds = out;
+    }
     shuffle(nums, rand);
-    let n = 0;
-    const tiles = kinds.map((kind) => ({ kind, num: kind === 'marsh' ? null : nums[n++] }));
-    const hot = (t) => t.num === 6 || t.num === 8;
-    if (tiles.every((t, i) => !hot(t) || GEO.tiles[i].near.every((j) => !hot(tiles[j])))) return tiles;
+    let m = 0;
+    const tiles = kinds.map((kind) => ({ kind, num: kind === 'marsh' ? null : nums[m++] }));
+    const ok = tiles.every((t, i) => !t.num || near(i).every((j) => {
+      const u = tiles[j].num;
+      if (hot(t.num) && hot(u)) return false;
+      return layout !== 'balanced' || attempt >= 4000 || u !== t.num;
+    }));
+    if (ok) return tiles;
   }
 }
 
@@ -88,13 +137,20 @@ const cleanBundle = (b) => {
 };
 
 class Driftlands {
-  constructor(players, { target = 10, seed, turnSec = 120 } = {}) {
+  constructor(players, { target = 10, seed, turnSec = 120, map = 'shoreline', layout = 'random', stormLimit = 9, start = 'standard', market = 4 } = {}) {
     if (players.length < 2 || players.length > 4) throw new Error('Driftlands needs 2 to 4 players');
     this.rand = mulberry32(seed ?? Math.floor(Math.random() * 2 ** 31));
     this.players = players.map((p) => ({ id: p.id, name: p.name, hand: emptyHand(), monuments: 0 }));
     this.target = target;
     this.turnMs = turnSec * 1000;
-    this.tiles = makeMap(this.rand);
+    this.map = MAPS[map] ? map : 'shoreline';
+    this.geo = GEOS[this.map];
+    this.layout = layout === 'balanced' ? 'balanced' : 'random';
+    this.stormLimit = OPTIONS.stormLimit.includes(stormLimit) ? stormLimit : 9;
+    this.start = OPTIONS.start.includes(start) ? start : 'standard';
+    this.market = market === 3 ? 3 : 4;
+    this.tiles = makeMap(this.rand, this.geo, this.layout);
+    if (this.start === 'kit') for (const p of this.players) Object.assign(p.hand, { reed: 2, clay: 2, fruit: 1, salt: 1 });
     this.storm = this.tiles.findIndex((t) => t.kind === 'marsh');
     this.buildings = {}; // vertex -> { owner, kind: 'camp'|'town' }
     this.paths = {};     // edge -> owner
@@ -120,14 +176,14 @@ class Driftlands {
   touch(now) { this.deadline = now + this.turnMs; }
 
   // ---------- rules helpers ----------
-  freeSpot(v) { return !this.buildings[v] && GEO.vertices[v].adj.every((u) => !this.buildings[u]); }
-  ownsPathAt(p, v) { return GEO.vertices[v].edges.some((e) => this.paths[e] === p); }
+  freeSpot(v) { return !this.buildings[v] && this.geo.vertices[v].adj.every((u) => !this.buildings[u]); }
+  ownsPathAt(p, v) { return this.geo.vertices[v].edges.some((e) => this.paths[e] === p); }
   canCamp(p, v) {
-    if (!(v in GEO.vertices) || !this.freeSpot(v)) return false;
+    if (!(v in this.geo.vertices) || !this.freeSpot(v)) return false;
     return this.phase === 'setup' || this.ownsPathAt(p, v);
   }
   canPath(p, e) {
-    const edge = GEO.edges[e];
+    const edge = this.geo.edges[e];
     if (!edge || this.paths[e] !== undefined) return false;
     if (this.phase === 'setup') return edge.a === this.lastCamp || edge.b === this.lastCamp;
     return [edge.a, edge.b].some((v) => {
@@ -150,15 +206,15 @@ class Driftlands {
       best = Math.max(best, len);
       const b = this.buildings[v];
       if (len > 0 && b && b.owner !== p) return;
-      for (const e of GEO.vertices[v].edges) {
+      for (const e of this.geo.vertices[v].edges) {
         if (this.paths[e] !== p || used.has(e)) continue;
         used.add(e);
-        const { a, b: w } = GEO.edges[e];
+        const { a, b: w } = this.geo.edges[e];
         dfs(a === v ? w : a, len + 1);
         used.delete(e);
       }
     };
-    for (const e of mine) { dfs(GEO.edges[e].a, 0); dfs(GEO.edges[e].b, 0); }
+    for (const e of mine) { dfs(this.geo.edges[e].a, 0); dfs(this.geo.edges[e].b, 0); }
     return best;
   }
   updateLongest() {
@@ -203,8 +259,8 @@ class Driftlands {
     if (!this.canCamp(p, v)) return 'Camps need an empty corner with no camp next to it';
     this.buildings[v] = { owner: p, kind: 'camp' };
     this.lastCamp = v;
-    if (this.setupStep >= this.players.length) { // second camp: collect from its tiles
-      for (const t of GEO.vertices[v].tiles) { const r = TILE_RES[this.tiles[t].kind]; if (r) this.players[p].hand[r]++; }
+    if (this.start === 'both' || this.setupStep >= this.players.length) { // second camp (or both): collect from its tiles
+      for (const t of this.geo.vertices[v].tiles) { const r = TILE_RES[this.tiles[t].kind]; if (r) this.players[p].hand[r]++; }
     }
     this.sub = 'path';
     this.touch(now);
@@ -237,7 +293,7 @@ class Driftlands {
     if (sum === 7) {
       for (const pl of this.players) {
         const n = total(pl.hand);
-        if (n > 9) {
+        if (this.stormLimit && n > this.stormLimit) {
           let lose = Math.floor(n / 2);
           this.say(`${pl.name} loses ${lose} goods to the storm`);
           while (lose-- > 0) {
@@ -252,7 +308,7 @@ class Driftlands {
       this.tiles.forEach((t, ti) => {
         if (t.num !== sum || ti === this.storm) return;
         const r = TILE_RES[t.kind];
-        for (const v of GEO.tiles[ti].corners) {
+        for (const v of this.geo.tiles[ti].corners) {
           const b = this.buildings[v];
           if (b) gains[b.owner][r] += b.kind === 'town' ? 2 : 1;
         }
@@ -270,7 +326,7 @@ class Driftlands {
 
   victims(tile) {
     const out = new Set();
-    for (const v of GEO.tiles[tile].corners) {
+    for (const v of this.geo.tiles[tile].corners) {
       const b = this.buildings[v];
       if (b && b.owner !== this.turn && total(this.players[b.owner].hand) > 0) out.add(b.owner);
     }
@@ -336,7 +392,7 @@ class Driftlands {
     return null;
   }
 
-  rate(p) { return this.count(p, 'town') > 0 ? 3 : 4; }
+  rate(p) { return Math.max(2, this.market - (this.count(p, 'town') > 0 ? 1 : 0)); }
   bankTrade(id, give, get, now) {
     const err = this.guard(id, ['main']); if (err) return err;
     if (!RES.includes(give) || !RES.includes(get) || give === get) return 'Pick two different goods';
@@ -406,10 +462,10 @@ class Driftlands {
     const id = this.players[this.turn].id;
     if (this.phase === 'setup') {
       if (this.sub === 'camp') {
-        const spots = GEO.vertices.map((_, v) => v).filter((v) => this.canCamp(this.turn, v));
+        const spots = this.geo.vertices.map((_, v) => v).filter((v) => this.canCamp(this.turn, v));
         this.setupCamp(id, spots[Math.floor(this.rand() * spots.length)], now);
       }
-      const es = GEO.vertices[this.lastCamp].edges.filter((e) => this.canPath(this.turn, e));
+      const es = this.geo.vertices[this.lastCamp].edges.filter((e) => this.canPath(this.turn, e));
       this.setupPath(id, es[0], now);
     } else if (this.phase === 'roll') {
       this.roll(id, now);
@@ -438,6 +494,9 @@ class Driftlands {
       target: this.target,
       deadline: this.deadline,
       turnMs: this.turnMs,
+      map: this.map,
+      rows: MAPS[this.map].rows,
+      options: { layout: this.layout, stormLimit: this.stormLimit, start: this.start, market: this.market },
       tiles: this.tiles,
       storm: this.storm,
       buildings: this.buildings,
@@ -462,4 +521,4 @@ class Driftlands {
   }
 }
 
-module.exports = { Driftlands, GEO, RES, COST, LIMITS, TILE_RES, makeMap, mulberry32 };
+module.exports = { Driftlands, GEO, GEOS, MAPS, OPTIONS, RES, COST, LIMITS, TILE_RES, makeMap, mulberry32 };

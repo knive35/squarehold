@@ -83,9 +83,13 @@
   };
 
   // ---------- lobby ----------
-  const sendSettings = () => socket.emit('settings', { target: Number($('targetSel').value), turnSec: Number($('timerSel').value) });
-  $('targetSel').onchange = sendSettings;
-  $('timerSel').onchange = sendSettings;
+  const SETTINGS = {
+    map: { el: 'mapSel', num: false }, layout: { el: 'layoutSel', num: false }, target: { el: 'targetSel', num: true },
+    turnSec: { el: 'timerSel', num: true }, stormLimit: { el: 'stormSel', num: true }, start: { el: 'startSel', num: false }, market: { el: 'marketSel', num: true },
+  };
+  const sendSettings = () => socket.emit('settings', Object.fromEntries(Object.entries(SETTINGS).map(([k, d]) => [k, d.num ? Number($(d.el).value) : $(d.el).value])));
+  for (const d of Object.values(SETTINGS)) $(d.el).onchange = sendSettings;
+  const optText = (id) => { const sel = $(SETTINGS[id].el); return sel.options[sel.selectedIndex]?.text || ''; };
   $('startBtn').onclick = () => socket.emit('start');
   $('againBtn').onclick = () => socket.emit('start');
   $('toLobbyBtn').onclick = () => socket.emit('lobby');
@@ -97,9 +101,11 @@
       <li class="${p.online ? '' : 'off'}"><span class="sw" style="background:${COLORS[i] || '#999'};width:12px;height:12px;border-radius:3px;display:inline-block"></span>${esc(p.name)}${i === room.me ? ' (you)' : ''}<span class="tag">${p.isHost ? 'Host' : i >= 4 ? 'Watching' : ''}</span></li>`).join('');
     $('hostSettings').classList.toggle('hidden', !room.isHost);
     $('settingsInfo').classList.toggle('hidden', room.isHost);
-    $('settingsInfo').textContent = `${room.settings.target} points to win · ${room.settings.turnSec / 60} minute turns`;
-    $('targetSel').value = String(room.settings.target);
-    $('timerSel').value = String(room.settings.turnSec);
+    $('presetRow').classList.toggle('hidden', !room.isHost);
+    for (const [k, d] of Object.entries(SETTINGS)) $(d.el).value = String(room.settings[k]);
+    $('settingsInfo').innerHTML = ['map', 'layout', 'target', 'turnSec', 'stormLimit', 'start', 'market'].map((k) => `<span><b>${$(SETTINGS[k].el).closest('label').firstChild.textContent.trim()}:</b> ${esc(optText(k))}</span>`).join('');
+    for (const sel of document.querySelectorAll('#hostSettings select')) sel.disabled = !room.isHost;
+    renderPreview();
     const online = room.people.filter((p) => p.online).length;
     $('startBtn').classList.toggle('hidden', !room.isHost);
     $('startBtn').disabled = online < 2;
@@ -108,17 +114,13 @@
   }
 
   // ---------- board geometry (same as the server) ----------
-  const ROWS = [4, 5, 4, 5, 4];
+  const ART = window.DL_ART;
   const RES = ['reed', 'clay', 'fruit', 'salt', 'copper'];
   const COST = { path: { reed: 1, clay: 1 }, camp: { reed: 1, clay: 1, fruit: 1, salt: 1 }, town: { fruit: 2, copper: 3 }, monument: { salt: 2, copper: 2, clay: 1 } };
-  const KIND = {
-    reedbed: { fill: '#9cc95a', label: 'Reedbed' }, claypit: { fill: '#d07a4b', label: 'Clay pit' }, orchard: { fill: '#f2a541', label: 'Orchard' },
-    saltflat: { fill: '#e8eef2', label: 'Salt flat' }, mine: { fill: '#4f9da6', label: 'Mine' }, marsh: { fill: '#8a8f6a', label: 'Marsh' },
-  };
   const COLORS = ['#d62839', '#1d4ed8', '#7b2cbf', '#1f1f1f'];
-  const GEO = (() => {
+  function geometry(rows) {
     const tiles = [];
-    ROWS.forEach((n, r) => { for (let c = 0; c < n; c++) tiles.push({ x: Math.sqrt(3) * (c - (r % 2 ? 0.5 : 0)), y: 1.5 * r }); });
+    rows.forEach((line, r) => { for (let c = 0; c < line.length; c++) if (line[c] === '#') tiles.push({ x: Math.sqrt(3) * (c - (r % 2 ? 0.5 : 0)), y: 1.5 * r }); });
     const vKey = new Map(), vertices = [], edges = [], eKey = new Set();
     const vid = (x, y) => {
       const k = `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
@@ -137,8 +139,38 @@
         vertices[a].edges.push(edges.length - 1); vertices[b].edges.push(edges.length - 1);
       }
     });
-    return { tiles, vertices, edges };
-  })();
+    const xs = vertices.map((v) => v.x), ys = vertices.map((v) => v.y), PAD = 0.6;
+    const viewBox = [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD];
+    return { tiles, vertices, edges, viewBox };
+  }
+  const geoCache = {};
+  let GEO = null;
+  const useMap = (st) => { GEO = geoCache[st.map] || (geoCache[st.map] = geometry(st.rows)); };
+
+  // Lobby: a small preview of the chosen island, and quick presets.
+  const MAP_ROWS = {
+    shoreline: ['####', '#####', '####', '#####', '####'], cove: ['###', '####', '###', '####', '###'],
+    shelf: ['#####', '######', '#####', '######', '#####'], twin: ['##..##', '###.###', '######', '###.###', '##..##'],
+    lagoon: ['.###', '#####', '##.##', '#..##', '##.##', '#####', '.###'],
+  };
+  const MAP_KINDS = ['reedbed', 'claypit', 'orchard', 'saltflat', 'mine'];
+  function renderPreview() {
+    const key = room.settings.map, geo = geometry(MAP_ROWS[key]);
+    let h = `<svg viewBox="${geo.viewBox.join(' ')}" class="preview-svg">`;
+    geo.tiles.forEach((t) => { h += ART.beach(t.x, t.y); });
+    geo.tiles.forEach((t, i) => { h += `<polygon points="${ART.hexPts(0.95)}" transform="translate(${t.x} ${t.y})" fill="${ART.KIND[MAP_KINDS[(i * 3) % 5]].a}" stroke="#fff8" stroke-width=".05"/>`; });
+    $('mapPreview').innerHTML = `${h}</svg><span class="muted small">${geo.tiles.length} tiles · ${{ cove: 'best for 2 players', shoreline: 'good for 2 to 4', shelf: 'roomy for 3 to 4', twin: 'two islands joined in the middle', lagoon: 'a ring around a lagoon' }[key]}</span>`;
+  }
+  const PRESETS = {
+    classic: { map: 'shoreline', layout: 'random', target: 10, turnSec: 120, stormLimit: 9, start: 'standard', market: 4 },
+    quick: { map: 'cove', layout: 'balanced', target: 8, turnSec: 60, stormLimit: 9, start: 'kit', market: 3 },
+    epic: { map: 'shelf', layout: 'balanced', target: 12, turnSec: 240, stormLimit: 7, start: 'standard', market: 4 },
+    gentle: { map: 'shoreline', layout: 'balanced', target: 10, turnSec: 240, stormLimit: 0, start: 'both', market: 3 },
+  };
+  $('presetRow').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-preset]');
+    if (b) socket.emit('settings', PRESETS[b.dataset.preset]);
+  });
 
   // ---------- game helpers ----------
   const g = () => room && room.game;
@@ -161,7 +193,7 @@
   const canCamp = (st, p, v) => freeSpot(st, v) && (st.phase === 'setup' || ownsPathAt(st, p, v));
   const pips = (n) => 6 - Math.abs(7 - n);
   const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-  const costHtml = (c) => `<span class="cost">${Object.entries(c).flatMap(([r, n]) => Array(n).fill(`<i class="g-${r}" title="${r}"></i>`)).join('')}</span>`;
+  const costHtml = (c) => `<span class="cost">${Object.entries(c).flatMap(([r, n]) => Array(n).fill(`<i title="${r}">${ART.goodIcon(r, 16)}</i>`)).join('')}</span>`;
 
   // What can be clicked on the board right now.
   function clickables() {
@@ -182,46 +214,38 @@
 
   // ---------- board ----------
   const svg = $('board');
-  const xs = GEO.vertices.map((v) => v.x), ys = GEO.vertices.map((v) => v.y);
-  const PAD = 0.6;
-  const VB = [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD];
-  svg.setAttribute('viewBox', VB.join(' '));
-  const hexPts = (t, s = 0.97) => [0, 1, 2, 3, 4, 5].map((k) => { const a = (Math.PI / 180) * (60 * k - 30); return `${(t.x + s * Math.cos(a)).toFixed(3)},${(t.y + s * Math.sin(a)).toFixed(3)}`; }).join(' ');
 
   function renderBoard() {
     const st = g(), can = clickables();
+    svg.setAttribute('viewBox', GEO.viewBox.join(' '));
     const sum = st.dice ? st.dice[0] + st.dice[1] : null;
-    let h = '';
+    let h = ART.defs + `<rect x="${GEO.viewBox[0]}" y="${GEO.viewBox[1]}" width="${GEO.viewBox[2]}" height="${GEO.viewBox[3]}" fill="url(#dl-waves)"/>`;
+    GEO.tiles.forEach((t) => { h += ART.beach(t.x, t.y); });
     st.tiles.forEach((tile, i) => {
-      const t = GEO.tiles[i], k = KIND[tile.kind];
-      h += `<polygon class="tile${can.tiles.has(i) ? ' pick' : ''}${sum && tile.num === sum && st.phase !== 'setup' ? ' rolled' : ''}" data-tile="${i}" points="${hexPts(t)}" fill="${k.fill}"/>`;
-      h += `<text class="kind" x="${t.x}" y="${t.y - 0.55}">${k.label}</text>`;
+      const t = GEO.tiles[i];
+      const cls = `${can.tiles.has(i) ? ' pick' : ''}${sum && tile.num === sum && st.phase !== 'setup' && st.phase !== 'over' ? ' rolled' : ''}`;
+      h += ART.tile(tile.kind, t.x, t.y, `data-tile="${i}"`).replace('class="tile"', `class="tile${cls}"`);
       if (tile.num) {
-        h += `<circle class="tok" cx="${t.x}" cy="${t.y}" r="0.34" data-tile="${i}" style="pointer-events:none"/>`;
-        h += `<text class="num${tile.num === 6 || tile.num === 8 ? ' hot' : ''}" x="${t.x}" y="${t.y - 0.04}">${tile.num}</text>`;
+        h += `<circle class="tok" cx="${t.x}" cy="${t.y + 0.05}" r="0.3"/>`;
+        h += `<text class="num${tile.num === 6 || tile.num === 8 ? ' hot' : ''}" x="${t.x}" y="${t.y + 0.01}">${tile.num}</text>`;
         const n = pips(tile.num);
-        for (let d = 0; d < n; d++) h += `<circle class="pips" cx="${(t.x + (d - (n - 1) / 2) * 0.07).toFixed(3)}" cy="${t.y + 0.21}" r="0.022"/>`;
+        for (let d = 0; d < n; d++) h += `<circle class="pips${tile.num === 6 || tile.num === 8 ? ' hot' : ''}" cx="${(t.x + (d - (n - 1) / 2) * 0.065).toFixed(3)}" cy="${t.y + 0.22}" r="0.02"/>`;
       }
     });
-    // Storm marker.
     const s = GEO.tiles[st.storm];
-    h += `<g class="storm" transform="translate(${s.x + 0.45} ${s.y + 0.3})"><circle r="0.26" fill="#2b2d42" opacity=".9"/><path d="M-0.05,-0.16 L0.07,-0.02 L-0.01,-0.02 L0.06,0.15 L-0.09,0.0 L0,0.0 Z" fill="#ffd166"/></g>`;
+    h += ART.storm(s.x + 0.5, s.y + 0.05);
     // Paths.
     GEO.edges.forEach((ed, e) => {
       const a = GEO.vertices[ed.a], b = GEO.vertices[ed.b];
       const line = `x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
-      if (st.paths[e] !== undefined) h += `<line class="path" ${line} stroke="#fff" stroke-width=".24" stroke-linecap="round"/><line class="path" ${line} stroke="${COLORS[st.paths[e]]}"/>`;
+      if (st.paths[e] !== undefined) h += `<line class="path" ${line} stroke="#fff" stroke-width=".25"/><line class="path" ${line} stroke="${COLORS[st.paths[e]]}"/>`;
       else if (can.edges.has(e)) h += `<line class="edge can" data-edge="${e}" ${line}/>`;
     });
     // Buildings and clickable corners.
     GEO.vertices.forEach((v, i) => {
       const b = st.buildings[i];
-      if (b) {
-        const c = COLORS[b.owner];
-        if (b.kind === 'camp') h += `<path class="camp" d="M${v.x - 0.17},${v.y + 0.13} L${v.x - 0.17},${v.y - 0.04} L${v.x},${v.y - 0.2} L${v.x + 0.17},${v.y - 0.04} L${v.x + 0.17},${v.y + 0.13} Z" fill="${c}"/>`;
-        else h += `<path class="town" d="M${v.x - 0.24},${v.y + 0.17} L${v.x - 0.24},${v.y - 0.06} L${v.x - 0.08},${v.y - 0.22} L${v.x + 0.08},${v.y - 0.06} L${v.x + 0.08},${v.y - 0.02} L${v.x + 0.24},${v.y - 0.02} L${v.x + 0.24},${v.y + 0.17} Z" fill="${c}"/>`;
-      }
-      if (can.verts.has(i)) h += `<circle class="vert can" data-vert="${i}" cx="${v.x}" cy="${v.y}" r="${b ? 0.27 : 0.14}" ${b ? 'fill-opacity=".35"' : ''}/>`;
+      if (b) h += b.kind === 'camp' ? ART.camp(v.x, v.y, COLORS[b.owner]) : ART.town(v.x, v.y, COLORS[b.owner]);
+      if (can.verts.has(i)) h += `<circle class="vert can" data-vert="${i}" cx="${v.x}" cy="${v.y}" r="${b ? 0.3 : 0.14}" ${b ? 'fill-opacity=".35"' : ''}/>`;
     });
     svg.innerHTML = h;
   }
@@ -257,7 +281,7 @@
     const h = hand();
     $('myBox').classList.toggle('hidden', !h);
     if (!h) return;
-    $('hand').innerHTML = RES.map((r) => `<div class="good g-${r}"><b>${h[r]}</b>${r}</div>`).join('');
+    $('hand').innerHTML = RES.map((r) => `<div class="good g-${r}">${ART.goodIcon(r, 26)}<b>${h[r]}</b>${r}</div>`).join('');
     const st = g(), mine = myTurn(), me = st.players[seat()];
     $('dice').textContent = st.dice ? `${DIE[st.dice[0]]}${DIE[st.dice[1]]}` : '';
     $('rollBtn').disabled = !(mine && st.phase === 'roll');
@@ -270,13 +294,13 @@
     const hints = { path: 'Tap a dotted edge to build a path.', camp: 'Tap a glowing corner to build a camp.', town: 'Tap one of your camps to make it a town.' };
     $('modeHint').textContent = mode ? hints[mode] : '';
     // Market.
-    $('rateTxt').textContent = `${me.rate} of one good for 1 of another${me.rate === 3 ? ' (town discount)' : ''}`;
+    $('rateTxt').textContent = `${me.rate} of one good for 1 of another${me.rate < st.options.market ? ' (town discount)' : ''}`;
     const opts = RES.map((r) => `<option value="${r}">${r}</option>`).join('');
     for (const id of ['bankGive', 'bankGet']) { const sel = $(id), val = sel.value; if (!sel.options.length) sel.innerHTML = opts; if (val) sel.value = val; }
     if (!$('bankGet').value || $('bankGet').value === $('bankGive').value) $('bankGet').value = RES.find((r) => r !== $('bankGive').value);
     $('bankBtn').disabled = !(mine && st.phase === 'main');
     $('offerGrid').innerHTML = `<span></span><b>You give</b><b>You want</b>` + RES.map((r) => `
-      <span class="good g-${r}" style="padding:3px">${r}</span>
+      <span class="good g-${r} mini">${ART.goodIcon(r, 16)} ${r}</span>
       <span class="stepper"><button data-step="give:${r}:-1">−</button>${offer.give[r] || 0}<button data-step="give:${r}:1">+</button></span>
       <span class="stepper"><button data-step="want:${r}:-1">−</button>${offer.want[r] || 0}<button data-step="want:${r}:1">+</button></span>`).join('');
     const open = st.offer && st.offer.from === seat();
@@ -322,11 +346,14 @@
 
   function renderGame() {
     const st = g();
+    useMap(st);
     renderBanner();
     renderBoard();
     renderPlayers();
     renderHand();
     renderIncoming();
+    const o = st.options, mapNames = { shoreline: 'Shoreline', cove: 'Little Cove', shelf: 'Great Shelf', twin: 'Twin Isles', lagoon: 'Lagoon Ring' };
+    $('gameInfo').textContent = `${mapNames[st.map]} · ${o.layout} layout · ${st.target} to win · storm ${o.stormLimit ? `limit ${o.stormLimit}` : 'takes no goods'} · market ${o.market}:1`;
     $('log').innerHTML = st.log.slice().reverse().map((l) => `<li>${esc(l)}</li>`).join('');
     $('resignBtn').classList.toggle('hidden', !(st.players.length === 2 && seat() >= 0 && st.phase !== 'over'));
     const over = st.phase === 'over';

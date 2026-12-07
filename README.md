@@ -80,4 +80,16 @@ Two-player hidden-fleet game on a 10×10 grid. Each player secretly places five 
 
 # Driftlands
 
-An original settle-and-trade strategy game for 2 to 4 players on a 22-tile hex island (rows of 4-5-4-5-4). Tiles give reed, clay, fruit, salt or copper; two marshes give nothing. Setup is snake order: each player places a camp on a corner and a path beside it, twice; the second camp collects starting goods. Each turn roll two dice: matching tiles pay 1 good per camp and 2 per town. On a 7, anyone holding over 9 goods loses half at random, and the roller moves the storm (which blocks its tile) and takes a random good from a neighbour. Build paths (reed + clay), camps (reed + clay + fruit + salt, 1 point), towns (2 fruit + 3 copper, 2 points) and monuments (2 salt + 2 copper + clay, 1 point, max 2). The longest unbroken trail of 5+ paths is worth 2 points. Trade 4:1 at the market (3:1 once you own a town) or offer trades to other players. First to the target (8/10/12) wins. Turn timers (1/2/4 min) auto-play for idle players.
+An original settle-and-trade strategy game for 2 to 4 players on an illustrated hex island (all art is hand-made SVG in `public/art.js`). Tiles give reed, clay, fruit, salt or copper; marshes give nothing. Setup is snake order: each player places a camp on a corner and a path beside it, twice. Each turn roll two dice: matching tiles pay 1 good per camp and 2 per town. On a 7, anyone over the storm limit loses half their goods at random, and the roller moves the storm (which blocks its tile) and takes a random good from a neighbour. Build paths (reed + clay), camps (reed + clay + fruit + salt, 1 point), towns (2 fruit + 3 copper, 2 points) and monuments (2 salt + 2 copper + clay, 1 point, max 2). The longest unbroken trail of 5+ paths is worth 2 points. Trade at the market or offer trades to other players. First to the target wins. Turn timers auto-play for idle players.
+
+Host setup options in the lobby (with Classic, Quick game, Epic and Friendly presets):
+
+| Option | Choices |
+| --- | --- |
+| Island map | Shoreline (22 tiles), Little Cove (17), Great Shelf (27), Twin Isles (26), Lagoon Ring (27) |
+| Tile layout | Random (6s and 8s never touch) or Balanced (also no same-kind or same-number neighbours) |
+| Points to win | 8, 10, 12, 15 |
+| Turn timer | 1, 2, 4 minutes |
+| Storm on a 7 | Lose half above 7, 9 or 12 goods, or nobody loses goods |
+| Starting goods | From the second camp, from both camps, or second camp plus a starter kit |
+| Market rate | 4:1 or 3:1 (owning a town takes 1 off) |

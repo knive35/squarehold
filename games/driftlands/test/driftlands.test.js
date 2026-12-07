@@ -153,4 +153,46 @@ const s = g.state(1);
 assert.strictEqual(s.players[0].hand, null); assert.ok(s.players[1].hand);
 assert.ok(!JSON.stringify(s).includes('"id":'));
 
+// ---------- maps and setup options ----------
+{
+  const { GEOS, MAPS } = require('../game');
+  for (const [k, geo] of Object.entries(GEOS)) {
+    const seen = new Set([0]), st = [0];
+    while (st.length) { const i = st.pop(); for (const j of geo.tiles[i].near) if (!seen.has(j)) { seen.add(j); st.push(j); } }
+    assert.strictEqual(seen.size, geo.tiles.length, `${k} is one island`);
+    for (const layout of ['random', 'balanced']) {
+      for (let sd = 0; sd < 5; sd++) {
+        const m = makeMap(mulberry32(sd), geo, layout);
+        assert.strictEqual(m.length, geo.tiles.length);
+        m.forEach((t, j) => {
+          for (const k2 of geo.tiles[j].near) {
+            if ((t.num === 6 || t.num === 8)) assert.ok(m[k2].num !== 6 && m[k2].num !== 8);
+            if (layout === 'balanced') assert.notStrictEqual(m[k2].kind, t.kind, `${k} balanced kinds`);
+          }
+        });
+      }
+    }
+    const gm = new Driftlands(P.slice(0, 3), { seed: 4, map: k });
+    assert.strictEqual(gm.state(0).tiles.length, geo.tiles.length);
+    assert.deepStrictEqual(gm.state(0).rows, MAPS[k].rows);
+    assert.strictEqual(gm.tiles[gm.storm].kind, 'marsh');
+  }
+  // Starting kit and market rate.
+  const gk = new Driftlands(P.slice(0, 2), { seed: 2, start: 'kit', market: 3 });
+  assert.deepStrictEqual(gk.players[0].hand, { reed: 2, clay: 2, fruit: 1, salt: 1, copper: 0 });
+  assert.strictEqual(gk.rate(0), 3);
+  // Both camps pay out.
+  const gb = new Driftlands(P.slice(0, 2), { seed: 2, start: 'both' });
+  const v0 = gb.geo.vertices.findIndex((v, i) => v.tiles.length === 3 && v.tiles.every((t) => gb.tiles[t].kind !== 'marsh'));
+  ok(gb.setupCamp(P[0].id, v0, t));
+  assert.strictEqual(Object.values(gb.players[0].hand).reduce((a, b) => a + b, 0), 3);
+  // No storm discards when the limit is off; a limit of 7 discards at 8.
+  for (const [limit, held, after] of [[0, 15, 15], [7, 8, 4], [9, 8, 8]]) {
+    const gs = new Driftlands(P.slice(0, 2), { seed: 5, stormLimit: limit });
+    gs.phase = 'roll'; gs.turn = 0; gs.players[1].hand.reed = held;
+    ok(gs.roll(P[0].id, t, [3, 4]));
+    assert.strictEqual(gs.players[1].hand.reed, after, `storm limit ${limit}`);
+  }
+}
+
 console.log('all driftlands tests passed');

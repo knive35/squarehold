@@ -37,15 +37,45 @@
     <h3>People</h3>
     <ul id="lobbyPeople" class="people"></ul>
     <p class="muted small">2 to 4 players. Anyone who joins after the start watches.</p>
+    <h3>Game setup</h3>
+    <div id="presetRow" class="row wrap presets">
+      <span class="muted small">Quick picks:</span>
+      <button data-preset="classic">Classic</button>
+      <button data-preset="quick">Quick game</button>
+      <button data-preset="epic">Epic</button>
+      <button data-preset="gentle">Friendly</button>
+    </div>
+    <div id="mapPreview" class="preview"></div>
     <div id="hostSettings" class="settings">
+      <label>Island map
+        <select id="mapSel">
+          <option value="shoreline">Shoreline (22 tiles)</option>
+          <option value="cove">Little Cove (17 tiles)</option>
+          <option value="shelf">Great Shelf (27 tiles)</option>
+          <option value="twin">Twin Isles (26 tiles)</option>
+          <option value="lagoon">Lagoon Ring (27 tiles)</option>
+        </select>
+      </label>
+      <label>Tile layout
+        <select id="layoutSel"><option value="random">Random</option><option value="balanced">Balanced (no matching neighbours)</option></select>
+      </label>
       <label>Points to win
-        <select id="targetSel"><option>8</option><option selected>10</option><option>12</option></select>
+        <select id="targetSel"><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select>
       </label>
       <label>Turn timer
-        <select id="timerSel"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="240">4 minutes</option></select>
+        <select id="timerSel"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="240">4 minutes</option></select>
+      </label>
+      <label>Storm on a 7
+        <select id="stormSel"><option value="7">Lose half above 7 goods</option><option value="9">Lose half above 9 goods</option><option value="12">Lose half above 12 goods</option><option value="0">Nobody loses goods</option></select>
+      </label>
+      <label>Starting goods
+        <select id="startSel"><option value="standard">From your second camp</option><option value="both">From both camps</option><option value="kit">Second camp plus a starter kit</option></select>
+      </label>
+      <label>Market rate
+        <select id="marketSel"><option value="4">4 for 1 (3 for 1 with a town)</option><option value="3">3 for 1 (2 for 1 with a town)</option></select>
       </label>
     </div>
-    <p id="settingsInfo" class="muted small hidden"></p>
+    <div id="settingsInfo" class="info-grid small hidden"></div>
     <button id="startBtn" class="primary">Start game</button>
     <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
     <button id="leaveBtn" class="link">Leave room</button>
@@ -65,6 +95,7 @@
       <aside class="side">
         <div class="card">
           <ul id="players" class="players"></ul>
+          <p id="gameInfo" class="muted small"></p>
         </div>
         <div id="myBox" class="card">
           <div class="row between"><h3>Your goods</h3><span id="dice" class="dice"></span></div>
@@ -110,11 +141,11 @@
     <button id="closeRules" class="close" aria-label="Close">×</button>
     <h2>How to play</h2>
     <ul>
-      <li><b>The island:</b> 22 hex tiles. Reedbeds give <b>reed</b>, clay pits <b>clay</b>, orchards <b>fruit</b>, salt flats <b>salt</b> and mines <b>copper</b>. The two marshes give nothing. Each tile has a number from 2 to 12.</li>
-      <li><b>Setup:</b> in order, then in reverse order, each player places a <b>camp</b> on a tile corner and a <b>path</b> on an edge touching it. Your second camp gives you one good from each tile around it.</li>
+      <li><b>The island:</b> the host picks one of five island maps (17 to 27 hex tiles). Reedbeds give <b>reed</b>, clay pits <b>clay</b>, orchards <b>fruit</b>, salt flats <b>salt</b> and mines <b>copper</b>. Marshes give nothing. Each tile has a number from 2 to 12.</li>
+      <li><b>Setup:</b> in order, then in reverse order, each player places a <b>camp</b> on a tile corner and a <b>path</b> on an edge touching it. Your second camp gives you one good from each tile around it (the host can make both camps pay, or add a starter kit of 2 reed, 2 clay, 1 fruit and 1 salt).</li>
       <li>Camps can never be on a corner right next to another camp.</li>
       <li><b>Your turn:</b> roll two dice. Every tile with that number gives each camp on its corners 1 good, and each town 2.</li>
-      <li><b>Roll of 7: the storm.</b> Anyone holding more than 9 goods loses half of them at random. You move the storm to another tile (it stops that tile producing) and take a random good from a player with a camp or town on it.</li>
+      <li><b>Roll of 7: the storm.</b> Anyone holding more goods than the room's storm limit (9 by default) loses half of them at random. You move the storm to another tile (it stops that tile producing) and take a random good from a player with a camp or town on it.</li>
       <li><b>Build</b> (any number of times after rolling):
         <ul>
           <li>Path: reed + clay. It must join your own path, camp or town, and can't pass through a rival's camp or town.</li>
@@ -124,7 +155,7 @@
         </ul>
       </li>
       <li><b>Long Trail:</b> the first player with an unbroken run of 5 or more paths gets 2 points, until someone builds a longer one. A rival's camp in the middle breaks a run.</li>
-      <li><b>Trading:</b> on your turn trade 4 of one good for 1 of another at the market (3 for 1 once you own a town), or offer a trade to the other players. Anyone can accept it.</li>
+      <li><b>Trading:</b> on your turn trade 4 of one good for 1 of another at the market, or 3 for 1 if the host picked the cheaper market. Owning a town takes 1 off the rate, or offer a trade to the other players. Anyone can accept it.</li>
       <li>Reach the target score (10 by default) to win. Run out of turn time and the game rolls and ends your turn for you.</li>
     </ul>
   </div>
@@ -132,6 +163,7 @@
 
 <div id="toast" class="toast hidden"></div>
 <script src="/socket.io/socket.io.js"></script>
+<script src="art.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
