@@ -1,0 +1,10 @@
+{
+  "title": "Ninegrid",
+  "tagline": "Three in a row, nine boards deep.",
+  "description": "Sun against Moon on nine small boards inside a big one: the space you pick decides where your rival plays next. Also has fading marks, wide boards, classic 3x3, match lengths and a practice bot.",
+  "players": "2 (or 1 vs bot)",
+  "minutes": "5 to 20",
+  "tags": ["Strategy", "Abstract", "2 players"],
+  "color": "#2c3170",
+  "order": 12
+}

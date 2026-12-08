@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2446"/><stop offset=".6" stop-color="#2a2150"/><stop offset="1" stop-color="#4a2a4f"/></linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6e9"/><stop offset="1" stop-color="#eadfc6"/></linearGradient>
+    <radialGradient id="sun" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff2b0"/><stop offset=".55" stop-color="#f7b928"/><stop offset="1" stop-color="#d7790c"/></radialGradient>
+    <radialGradient id="moon" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#c9d2ff"/><stop offset=".5" stop-color="#6f80ec"/><stop offset="1" stop-color="#2a3394"/></radialGradient>
+    <g id="s"><g stroke="#e08d0e" stroke-width="5" stroke-linecap="round"><path d="M17 0H26M-17 0H-26M0 17V26M0 -17V-26M12 12L18 18M-12 -12L-18 -18M12 -12L18 -18M-12 12L-18 18"/></g><circle r="14" fill="url(#sun)" stroke="#c8700a" stroke-width="2"/></g>
+    <g id="m"><path d="M10 -20 A22 22 0 1 0 10 20 A18 18 0 1 1 10 -20 Z" fill="url(#moon)"/></g>
+    <g id="bd"><rect width="70" height="70" rx="8" fill="url(#tile)"/><path d="M23.3 6V64M46.7 6V64M6 23.3H64M6 46.7H64" stroke="#b9a984" stroke-width="1.6" stroke-linecap="round"/></g>
+  </defs>
+  <rect width="400" height="240" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".6"><circle cx="30" cy="30" r="1.5"/><circle cx="360" cy="40" r="1.2"/><circle cx="60" cy="200" r="1"/><circle cx="340" cy="210" r="1.6"/><circle cx="90" cy="90" r="1"/><circle cx="320" cy="120" r="1"/></g>
+  <g transform="translate(86 6)">
+    <use href="#bd"/><use href="#bd" x="76"/><use href="#bd" x="152"/>
+    <use href="#bd" y="76"/><use href="#bd" x="76" y="76"/><use href="#bd" x="152" y="76"/>
+    <use href="#bd" y="152"/><use href="#bd" x="76" y="152"/><use href="#bd" x="152" y="152"/>
+    <rect x="72" y="72" width="78" height="78" rx="10" fill="none" stroke="#f7b928" stroke-width="3"/>
+    <g transform="translate(35 35) scale(1.6)" opacity=".9"><use href="#s"/></g>
+    <g transform="translate(187 187) scale(1.6)" opacity=".9"><use href="#m"/></g>
+    <g transform="translate(88 88) scale(.45)"><use href="#s"/></g>
+    <g transform="translate(111 111) scale(.45)"><use href="#m"/></g>
+    <g transform="translate(134 88) scale(.45)"><use href="#m"/></g>
+    <g transform="translate(88 134) scale(.45)"><use href="#s"/></g>
+    <g transform="translate(164 12) scale(.45)"><use href="#s"/></g>
+    <g transform="translate(210 58) scale(.45)"><use href="#m"/></g>
+    <g transform="translate(12 164) scale(.45)"><use href="#m"/></g>
+  </g>
+</svg>

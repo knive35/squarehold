@@ -15,6 +15,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Night Heist | `games/nightheist` | `/games/nightheist/` |
 | Cornerstone | `games/cornerstone` | `/games/cornerstone/` |
 | Fivefold | `games/fivefold` | `/games/fivefold/` |
+| Ninegrid | `games/ninegrid` | `/games/ninegrid/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -184,3 +185,26 @@ Host options:
 | Line length | 5, or 4 for a quick game |
 | Board | Spiral or shuffled |
 | Turn timer | 30 seconds, 1 minute or 2 minutes |
+
+# Ninegrid
+
+An original advanced three-in-a-row game for 2 players, Sun against Moon, or 1 player against a practice bot. Others in the room watch. Openers alternate each round.
+
+- **Nine boards** (main mode): nine small 3x3 boards inside a big one. Win a small board with three in a row. The space you pick sends your rival to the matching board. Sent to a finished board, you may play in any open board. Win three boards in a line; if nobody does, more boards wins.
+- **Fading:** each side keeps only 3 marks on a 3x3 board (or 4 on a 4x4 board, 4 in a row). Placing one more removes your oldest; the mark about to fade is shown dimmed.
+- **Wide:** a 5x5, 6x6 or 7x7 board, 4 in a row wins.
+- **Classic:** the plain 3x3 game.
+- **Timer:** if your turn runs out, a random legal move is played for you.
+
+Host options:
+
+| Option | Choices |
+| --- | --- |
+| Mode | Nine boards, Fading, Wide or Classic |
+| Big board win (nine boards) | 3 boards in a line, or most boards once all are decided |
+| Sent to a finished board (nine boards) | Free move, or no sending at all |
+| Board size (wide) | 5x5, 6x6 or 7x7 |
+| Marks kept (fading) | 3 on 3x3, or 4 on 4x4 |
+| Match | Single round, best of 3 or best of 5 |
+| Turn timer | None, 15 s, 30 s or 1 minute |
+| Opponent | Another player or the bot |
