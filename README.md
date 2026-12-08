@@ -26,6 +26,20 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 
 Folders starting with `_` (like the template) are ignored.
 
+## Adding a puzzle
+Puzzles are single-player and show up in their own **Puzzles** section of the gallery.
+1. Create `games/<id>/` with a `game.json` that has `"kind": "puzzle"` (players is shown as written, e.g. `"Solo"`).
+2. Put the page in `public/`. No `server.js` is needed. Pages can use the shared `/puzzle.css` and `/puzzle.js` (toast, dialogs, local storage helpers) from `hub/public`.
+3. Keep the puzzle logic in a file that also loads in Node (see `games/horses/public/logic.js`) and add a test under `test/` to `npm test`.
+
+| Puzzle | Folder | URL |
+| --- | --- | --- |
+| 25 Horses | `games/horses` | `/games/horses/` |
+| Pancake Flip | `games/pancakes` | `/games/pancakes/` |
+| Twelve Coins | `games/coins` | `/games/coins/` |
+| Water Jugs | `games/jugs` | `/games/jugs/` |
+| Eight Queens | `games/queens` | `/games/queens/` |
+
 # Squarehold
 
 An online multiplayer territory game for 2 to 6 players. Grow your land one piece at a time, never touch a rival, and finish with the largest solid square.
@@ -208,3 +222,13 @@ Host options:
 | Match | Single round, best of 3 or best of 5 |
 | Turn timer | None, 15 s, 30 s or 1 minute |
 | Opponent | Another player or the bot |
+
+# Puzzles
+
+Each puzzle checks your answer, gives step-by-step hints, and can show or play out the best solution.
+
+- **25 Horses:** 25 horses with hidden speeds and a 5-lane track. Races only give the finishing order. Your answer counts only when your races prove the top 3. The best is 7 races, and the solution can play out on your horses. A hint option greys out horses that can no longer be top 3.
+- **Pancake Flip:** sort a stack of 4 to 10 pancakes with prefix flips. An optimal solver (IDA* with the gap heuristic) shows the fewest possible flips and the next best flip. The burnt option means every pancake must also end golden side up.
+- **Twelve Coins:** find the fake coin with a balance scale. Versions: 12 coins (heavier or lighter, 3 weighings), 9 coins (heavier, 2 weighings) and 27 coins (heavier, 3 weighings). A "tricky scale" option picks the fake as late as possible, so guessing never works.
+- **Water Jugs:** 7 levels of measuring with unmarked jugs, with or without a tap. A breadth-first solver gives the fewest moves and hints. Your best moves per level are saved in the browser.
+- **Eight Queens:** place n queens on a 4×4 to 10×10 board. Every distinct solution you find is saved (92 on 8×8). Hints suggest a safe square or which queen to move.

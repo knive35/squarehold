@@ -1,0 +1,11 @@
+{
+  "kind": "puzzle",
+  "title": "25 Horses",
+  "tagline": "Find the 3 fastest in as few races as you can.",
+  "description": "25 horses, a track with 5 lanes and no stopwatch. Each race only tells you the finishing order. Prove which horses are 1st, 2nd and 3rd overall. The best answer takes 7 races.",
+  "players": "Solo",
+  "minutes": "5 to 15",
+  "tags": ["Puzzle", "Logic"],
+  "color": "#b5532a",
+  "order": 101
+}

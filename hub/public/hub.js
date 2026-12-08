@@ -9,7 +9,7 @@
     const cover = g.cover
       ? `<img src="${esc(g.cover)}" alt="" loading="lazy">`
       : `<span class="initial">${esc(g.title[0] || '?')}</span>`;
-    const meta = [g.players && `${esc(g.players)} players`, g.minutes && `${esc(g.minutes)} min`].filter(Boolean).join(' · ');
+    const meta = [g.players && (g.kind === 'puzzle' ? esc(g.players) : `${esc(g.players)} players`), g.minutes && `${esc(g.minutes)} min`].filter(Boolean).join(' · ');
     const body = `
       <div class="cover" style="--c:${esc(g.color)}">${cover}${g.comingSoon ? '<span class="badge">Coming soon</span>' : ''}</div>
       <div class="info">
@@ -18,7 +18,7 @@
         <p class="desc muted">${esc(g.description)}</p>
         <p class="meta muted">${meta}</p>
         <div class="chips">${g.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
-        <span class="play">${g.comingSoon ? 'Not playable yet' : 'Play now →'}</span>
+        <span class="play">${g.comingSoon ? 'Not playable yet' : g.kind === 'puzzle' ? 'Solve it →' : 'Play now →'}</span>
       </div>`;
     return g.comingSoon
       ? `<article class="card soon">${body}</article>`
@@ -34,8 +34,12 @@
     const shown = games.filter((g) =>
       (activeTag === 'All' || g.tags.includes(activeTag)) &&
       (!q || [g.title, g.tagline, g.description, ...g.tags].join(' ').toLowerCase().includes(q)));
-    $('grid').innerHTML = shown.map(card).join('') + (!q && activeTag === 'All' ? placeholder() : '');
-    $('empty').classList.toggle('hidden', shown.length > 0 || (!q && activeTag === 'All'));
+    const multi = shown.filter((g) => g.kind !== 'puzzle'), puzzles = shown.filter((g) => g.kind === 'puzzle');
+    const all = !q && activeTag === 'All';
+    $('grid').innerHTML = multi.map(card).join('') + (all ? placeholder() : '');
+    $('empty').classList.toggle('hidden', multi.length > 0 || all);
+    $('puzzleGrid').innerHTML = puzzles.map(card).join('');
+    $('emptyPuzzles').classList.toggle('hidden', puzzles.length > 0);
   }
 
   function renderTags() {
@@ -54,8 +58,10 @@
 
   fetch('/api/games').then((r) => r.json()).then((list) => {
     games = list;
-    const playable = games.filter((g) => !g.comingSoon).length;
-    $('count').textContent = `${playable} game${playable === 1 ? '' : 's'}`;
+    const live = games.filter((g) => !g.comingSoon);
+    $('countGames').textContent = live.filter((g) => g.kind !== 'puzzle').length;
+    $('countPuzzles').textContent = live.filter((g) => g.kind === 'puzzle').length;
     renderTags(); render();
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   }).catch(() => { $('grid').innerHTML = '<p class="muted">Could not load the games list. Try refreshing.</p>'; });
 })();

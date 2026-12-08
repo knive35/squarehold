@@ -1,0 +1,11 @@
+{
+  "kind": "puzzle",
+  "title": "Eight Queens",
+  "tagline": "Eight queens, one board, no attacks.",
+  "description": "Place 8 queens on a chessboard so that no two share a row, a column or a diagonal. There are 92 ways to do it: how many can you find? Board sizes from 4x4 to 10x10.",
+  "players": "Solo",
+  "minutes": "5 to 30",
+  "tags": ["Puzzle", "Chess"],
+  "color": "#6b3fa0",
+  "order": 105
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve Coins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/puzzle.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/#puzzles" title="All puzzles" aria-label="All puzzles">←</a><div class="brand">Twelve Coins <span class="kicker">Puzzle</span></div></div>
+  <div class="row"><button id="rulesBtn" class="pill">How to play</button></div>
+</header>
+<main>
+  <div class="pz">
+    <div class="stage">
+      <div id="banner" class="banner"></div>
+      <svg id="scale" viewBox="0 0 100 62" role="img" aria-label="Balance scale"></svg>
+      <div class="card">
+        <div class="row between wrap">
+          <div class="row"><span class="muted small">Tap a coin to put it on</span>
+            <div class="seg"><button id="toLeft" class="on">Left pan</button><button id="toRight">Right pan</button></div></div>
+          <span class="muted small">Tap a coin on the scale to take it off</span>
+        </div>
+        <div id="tray" class="tray"></div>
+        <div class="row wrap">
+          <button id="weighBtn" class="primary">Weigh</button>
+          <button id="clearBtn">Clear the scale</button>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="left">3</b><span>weighings left</span></div>
+          <div class="stat"><b id="poss">24</b><span>possibilities left</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Your answer</h3>
+        <label>The fake is <select id="ansCoin"></select></label>
+        <div class="row"><button id="ansHeavy" class="primary">…and heavier</button><button id="ansLight" class="primary">…and lighter</button></div>
+      </div>
+      <div class="card">
+        <h3>Puzzle</h3>
+        <label>Version <select id="variant"></select></label>
+        <label class="toggle"><input id="tricky" type="checkbox"> Tricky scale: the fake isn't picked until it has to be, so guessing never works</label>
+        <button id="newBtn">New coins</button>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>Stuck?</h3><button id="hintBtn">Get a hint</button></div>
+        <ul id="hints" class="hints"></ul>
+        <label class="toggle"><input id="track" type="checkbox"> Mark what my weighings prove</label>
+        <button id="revealBtn" class="ghost">Show the solution</button>
+      </div>
+      <div class="card"><h3>Weighings</h3><ol id="log" class="log"></ol></div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>All the coins look the same. Exactly one is <b>fake</b>: it's a bit heavier or a bit lighter than the rest (in the 9 and 27 coin versions it's always heavier).</li>
+      <li>Put the same number of coins on each pan and press <b>Weigh</b>. The scale shows which side is heavier, or that they balance. That's all it tells you.</li>
+      <li>You only get a few weighings. When you're sure, name the fake coin and whether it's heavier or lighter.</li>
+      <li>You have to be <b>sure</b>. If your weighings still allow another answer, a correct guess only counts as lucky.</li>
+    </ul>
+  </div>
+</dialog>
+<dialog id="solution">
+  <div class="rules-body">
+    <button class="close" aria-label="Close">×</button>
+    <h2>The solution</h2>
+    <div id="solText"></div>
+  </div>
+</dialog>
+
+<script src="/puzzle.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

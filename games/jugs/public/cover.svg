@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f2fc"/><stop offset="1" stop-color="#c9dff2"/></linearGradient>
+  <linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc3ff"/><stop offset="1" stop-color="#1f6fc0"/></linearGradient></defs>
+  <rect width="400" height="240" fill="url(#bg)"/><rect y="204" width="400" height="36" fill="#9b7653"/>
+  <rect x="90" y="110" width="70" height="94" rx="8" fill="#ffffff55" stroke="#5b7d9c" stroke-width="3"/>
+  <rect x="93" y="150" width="64" height="51" rx="6" fill="url(#wa)"/>
+  <path d="M160,124 q20,0 20,26 t-20,26" fill="none" stroke="#5b7d9c" stroke-width="5"/>
+  <rect x="220" y="60" width="80" height="144" rx="8" fill="#ffffff55" stroke="#5b7d9c" stroke-width="3"/>
+  <rect x="223" y="120" width="74" height="81" rx="6" fill="url(#wa)"/>
+  <path d="M300,74 q22,0 22,40 t-22,40" fill="none" stroke="#5b7d9c" stroke-width="5"/>
+  <path d="M168,96 C190,40 230,40 246,56" fill="none" stroke="#3a8ee0" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <text x="125" y="100" font-family="sans-serif" font-size="18" font-weight="700" fill="#3b5670" text-anchor="middle">3 L</text>
+  <text x="260" y="50" font-family="sans-serif" font-size="18" font-weight="700" fill="#3b5670" text-anchor="middle">5 L</text>
+  <text x="350" y="150" font-family="sans-serif" font-size="44" font-weight="800" fill="#1f6fc0" text-anchor="middle">4?</text>
+</svg>

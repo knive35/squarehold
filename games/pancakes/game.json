@@ -1,0 +1,11 @@
+{
+  "kind": "puzzle",
+  "title": "Pancake Flip",
+  "tagline": "Sort the stack with a spatula and nothing else.",
+  "description": "Slide the spatula under any pancake and flip everything above it. Get the stack sorted, smallest on top, in as few flips as you can. Try the burnt version where every pancake must end golden side up.",
+  "players": "Solo",
+  "minutes": "2 to 10",
+  "tags": ["Puzzle", "Sorting"],
+  "color": "#d99a2b",
+  "order": 102
+}

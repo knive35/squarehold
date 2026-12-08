@@ -25,6 +25,8 @@ function loadGames(dir = __dirname) {
       color: meta.color || '#1e1b16',
       order: meta.order ?? 100,
       comingSoon: !!meta.comingSoon,
+      // "puzzle" entries are single-player brain teasers shown in their own gallery section.
+      kind: meta.kind === 'puzzle' ? 'puzzle' : 'game',
       url: `/games/${id}/`,
       cover: fs.existsSync(path.join(publicDir, 'cover.svg')) ? `/games/${id}/cover.svg`
         : fs.existsSync(path.join(publicDir, 'cover.png')) ? `/games/${id}/cover.png` : null,
