@@ -16,6 +16,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Cornerstone | `games/cornerstone` | `/games/cornerstone/` |
 | Fivefold | `games/fivefold` | `/games/fivefold/` |
 | Ninegrid | `games/ninegrid` | `/games/ninegrid/` |
+| Hedgerun | `games/hedgerun` | `/games/hedgerun/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -232,3 +233,26 @@ Each puzzle checks your answer, gives step-by-step hints, and can show or play o
 - **Twelve Coins:** find the fake coin with a balance scale. Versions: 12 coins (heavier or lighter, 3 weighings), 9 coins (heavier, 2 weighings) and 27 coins (heavier, 3 weighings). A "tricky scale" option picks the fake as late as possible, so guessing never works.
 - **Water Jugs:** 7 levels of measuring with unmarked jugs, with or without a tap. A breadth-first solver gives the fewest moves and hints. Your best moves per level are saved in the browser.
 - **Eight Queens:** place n queens on a 4×4 to 10×10 board. Every distinct solution you find is saved (92 on 8×8). Hints suggest a safe square or which queen to move.
+
+# Hedgerun
+
+An original race-and-block strategy game for 2 to 4 runners: Fox, Hare, Badger and Wren. Bots can fill empty seats.
+
+- **Goal:** each runner starts in the middle of one edge. The first to reach any square on the opposite edge wins.
+- **Your turn:** either step one square, or plant a hedge two squares long in the paths between squares.
+- **Hedge rules:** hedges can't overlap or cross, and a hedge may never cut any runner off from their goal (checked with a path search).
+- **Jumping:** you can jump over a runner next to you. With "full" jumping, if a hedge or the edge is behind them, you step diagonally around them instead.
+- **Bots:**
+  - "Crafty" bots plant the hedge that slows the leading rival most for the least cost to themselves.
+  - "Easy-going" bots mostly just run.
+- **Timer:** if your timer runs out, you take a step along your shortest route.
+
+Host options:
+
+| Option | Choices |
+| --- | --- |
+| Garden | 7x7, 9x9 or 11x11 |
+| Hedges each | Auto (10 for 2 runners, 5 for 3 or 4, scaled to the garden), 5, 8, 10 or 15 |
+| Jumping | Full (with side steps) or straight only |
+| Bots | 0 to 3, crafty or easy-going |
+| Turn timer | None, 30 s, 1 or 2 minutes |

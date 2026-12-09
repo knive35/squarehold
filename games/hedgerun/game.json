@@ -1,0 +1,10 @@
+{
+  "title": "Hedgerun",
+  "tagline": "Race across the garden. Hedge in your rivals.",
+  "description": "2 to 4 runners (a fox, a hare, a badger and a wren) race to the far side of a garden. Each turn, take a step or plant a hedge to lengthen a rival's path, but never wall anyone in. Garden sizes, hedge counts, jump rules and bots.",
+  "players": "2 to 4",
+  "minutes": "10 to 25",
+  "tags": ["Strategy", "Race", "Bots"],
+  "color": "#2f6b3a",
+  "order": 13
+}

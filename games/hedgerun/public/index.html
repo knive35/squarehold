@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hedgerun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Hedgerun</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Race across the garden. Hedge in your rivals.</h1>
+    <p class="muted">2 to 4 runners race to the far side of a garden. On your turn, take a step or plant a hedge to make a rival's path longer. But you can never wall anyone in completely. Bots can fill empty seats.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+    <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Runners <span class="muted small">(up to 4; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start the race</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div class="preview-row"><svg id="preview" aria-hidden="true"></svg><div id="castBox" class="cast"></div></div>
+        <div id="hostSettings" class="settings">
+          <label>Garden size
+            <select data-opt="size"><option value="7">7 × 7 (quick)</option><option value="9">9 × 9 (standard)</option><option value="11">11 × 11 (long)</option></select>
+          </label>
+          <label>Hedges each
+            <select data-opt="hedges"><option value="auto">Auto (more with 2 runners, scaled to the garden)</option><option value="5">5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option></select>
+          </label>
+          <label>Jumping
+            <select data-opt="jumps"><option value="full">Jump over a runner, or step around it if a hedge is behind</option><option value="straight">Straight jumps only</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option></select>
+          </label>
+          <label>Bot skill
+            <select data-opt="botLevel"><option value="hard">Crafty (plants hedges cleverly)</option><option value="easy">Easy-going (mostly just runs)</option></select>
+          </label>
+          <label>Turn timer
+            <select data-opt="turnSec"><option value="0">No timer</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-col">
+        <div id="banner" class="banner"></div>
+        <div class="timer"><div id="timerBar"></div></div>
+        <svg id="board" role="img" aria-label="Garden board"></svg>
+        <p id="hint" class="muted small center"></p>
+      </div>
+      <aside class="side">
+        <div class="card"><div id="runners" class="runners"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next race…</p>
+        </div>
+        <div class="card"><h3>Log</h3><ul id="log" class="log"></ul></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>Each runner starts in the middle of one edge of the garden. Be the first to reach <b>any square on the opposite edge</b> (it's tinted in your colour).</li>
+      <li>On your turn, do one thing: <b>step</b> one square up, down, left or right, or <b>plant a hedge</b>.</li>
+      <li>Hedges are two squares long and go in the paths between squares. Nobody can step through them. Hedges can't overlap or cross, and a hedge may never cut a runner off from their goal completely.</li>
+      <li>If another runner is right next to you, you can <b>jump</b> over them. If a hedge or the edge is behind them, you can step diagonally around them instead (the host can turn this off).</li>
+      <li>To plant a hedge, hover over a path between squares (or tap it once to preview, then tap again). Glowing squares show where you can step.</li>
+      <li>With 2 runners each gets 10 hedges on the standard garden; with 3 or 4, 5 each. If your turn timer runs out, you take a step along your shortest route.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
