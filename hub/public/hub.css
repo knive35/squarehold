@@ -52,8 +52,4 @@ a.card:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
 .nav { display: flex; gap: 6px; }
 .nav a { color: inherit; text-decoration: none; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
 .nav a:hover { border-color: var(--muted); }
-.section-head { margin: 34px 0 14px; scroll-margin-top: 16px; }
-.section-head:first-of-type { margin-top: 8px; }
-.section-head h2 { margin: 0 0 4px; font-size: 26px; }
-.section-head p { margin: 0; }
 footer { text-align: center; padding: 24px; font-size: 14px; }

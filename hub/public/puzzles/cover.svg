@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeedd"/><stop offset="1" stop-color="#f1d9bd"/></linearGradient>
+    <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd884"/><stop offset="1" stop-color="#d9962f"/></linearGradient>
+    <radialGradient id="co" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff1b3"/><stop offset=".55" stop-color="#e6bd3a"/><stop offset="1" stop-color="#b08a1c"/></radialGradient>
+    <linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc3ff"/><stop offset="1" stop-color="#1f6fc0"/></linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <g opacity=".18" fill="#b5532a"><circle cx="40" cy="40" r="30"/><circle cx="370" cy="210" r="40"/></g>
+  <!-- horse -->
+  <g transform="translate(26 36) scale(1.5)"><path d="M6,22 C10,16 16,14 24,15 L40,14 C44,10 48,6 52,4 L56,2 L57,6 L62,10 L60,13 L55,12 C53,16 50,19 46,20 L46,26 L52,34 L49,36 L42,28 L30,28 L22,36 L19,34 L24,26 C18,26 12,24 8,26 L2,30 L4,24 Z" fill="#6b3e1f"/><rect x="26" y="15" width="14" height="10" rx="2" fill="#b5532a"/><text x="33" y="23" font-family="sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">25</text></g>
+  <!-- pancakes -->
+  <g transform="translate(150 40)">
+    <rect x="0" y="54" width="100" height="16" rx="8" fill="url(#pk)"/><rect x="14" y="38" width="72" height="16" rx="8" fill="url(#pk)"/><rect x="24" y="22" width="52" height="16" rx="8" fill="#6b3d14"/><rect x="34" y="6" width="32" height="16" rx="8" fill="url(#pk)"/>
+    <ellipse cx="50" cy="74" rx="60" ry="6" fill="#fff" stroke="#b9c6cf" stroke-width="1.5"/>
+  </g>
+  <!-- scale with coins -->
+  <g transform="translate(290 30)">
+    <rect x="38" y="14" width="4" height="70" fill="#b5892c"/><path d="M28,88 L52,88 L46,80 L34,80 Z" fill="#b5892c"/>
+    <g transform="rotate(-10 40 16)"><rect x="0" y="13" width="80" height="5" rx="2.5" fill="#d9a93c"/>
+      <path d="M-6,50 Q8,58 22,50 Z M58,50 Q72,58 86,50 Z" fill="#d9a93c"/><path d="M8,16 L-4,50 M8,16 L20,50 M72,16 L60,50 M72,16 L84,50" stroke="#a58b5a" stroke-width="1.2"/>
+      <circle cx="8" cy="44" r="6" fill="url(#co)"/><circle cx="66" cy="44" r="6" fill="url(#co)"/><circle cx="78" cy="44" r="6" fill="url(#co)"/></g>
+  </g>
+  <!-- jug -->
+  <g transform="translate(70 130)">
+    <rect x="0" y="0" width="56" height="84" rx="7" fill="#ffffffaa" stroke="#5b7d9c" stroke-width="3"/><rect x="3" y="34" width="50" height="47" rx="5" fill="url(#wa)"/>
+    <path d="M56,12 q16,0 16,26 t-16,26" fill="none" stroke="#5b7d9c" stroke-width="4"/>
+    <text x="28" y="64" font-family="sans-serif" font-size="20" font-weight="800" fill="#0d2c4d" text-anchor="middle">4</text>
+  </g>
+  <!-- chessboard with queen -->
+  <g transform="translate(220 128)">
+    <rect width="92" height="92" fill="#f0d9b5"/>
+    <g fill="#9c6b43"><rect x="23" width="23" height="23"/><rect x="69" width="23" height="23"/><rect y="23" width="23" height="23"/><rect x="46" y="23" width="23" height="23"/><rect x="23" y="46" width="23" height="23"/><rect x="69" y="46" width="23" height="23"/><rect y="69" width="23" height="23"/><rect x="46" y="69" width="23" height="23"/></g>
+    <g transform="translate(23 23) scale(1.8)"><path d="M4,20 L3,9 L7,14 L8,5 L11,13 L12.5,3 L14,13 L17,5 L18,14 L22,9 L21,20 Z" fill="#fbf7ff" stroke="#3b2266" stroke-width="1"/><rect x="4" y="19" width="17" height="3" rx="1" fill="#fbf7ff" stroke="#3b2266" stroke-width="1"/></g>
+    <rect width="92" height="92" fill="none" stroke="#4a2c17" stroke-width="4"/>
+  </g>
+  <text x="372" y="120" font-family="sans-serif" font-size="56" font-weight="800" fill="#b5532a" text-anchor="middle" opacity=".85">?</text>
+</svg>

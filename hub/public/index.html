@@ -6,12 +6,12 @@
 <title>Game Gallery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="hub.css">
+<link rel="stylesheet" href="/hub.css">
 </head>
-<body>
+<body data-page="gallery">
 <header class="top">
   <a class="brand" href="/"><span class="logo"></span>Game Gallery</a>
-  <nav class="nav"><a href="#games">Games <span id="countGames" class="muted"></span></a><a href="#puzzles">Puzzles <span id="countPuzzles" class="muted"></span></a></nav>
+  <nav class="nav"><a href="/puzzles/">Puzzles <span id="countPuzzles" class="muted"></span></a></nav>
 </header>
 
 <main>
@@ -25,16 +25,11 @@
     <div id="tags" class="tags" role="group" aria-label="Filter by tag"></div>
   </section>
 
-  <div id="games" class="section-head"><h2>Multiplayer games</h2><p class="muted">Create a room and share the link.</p></div>
   <section id="grid" class="grid" aria-live="polite"></section>
   <p id="empty" class="muted empty hidden">No games match that search.</p>
-
-  <div id="puzzles" class="section-head"><h2>Puzzles</h2><p class="muted">Classic brain teasers to solve on your own, with hints and the best answer when you're stuck.</p></div>
-  <section id="puzzleGrid" class="grid" aria-live="polite"></section>
-  <p id="emptyPuzzles" class="muted empty hidden">No puzzles match that search.</p>
 </main>
 
 <footer class="muted">More games are on the way.</footer>
-<script src="hub.js"></script>
+<script src="/hub.js"></script>
 </body>
 </html>

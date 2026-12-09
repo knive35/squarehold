@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzles · Game Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub.css">
+</head>
+<body data-page="puzzles">
+<header class="top">
+  <a class="brand" href="/"><span class="logo"></span>Game Gallery</a>
+  <nav class="nav"><a href="/">← All games</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Puzzles</h1>
+    <p class="muted">Classic brain teasers to solve on your own. Each one checks your answer, gives hints when you're stuck, and can show you the best solution.</p>
+  </section>
+
+  <section class="controls">
+    <input id="search" type="search" placeholder="Search puzzles" autocomplete="off" aria-label="Search puzzles">
+    <div id="tags" class="tags" role="group" aria-label="Filter by tag"></div>
+  </section>
+
+  <section id="grid" class="grid" aria-live="polite"></section>
+  <p id="empty" class="muted empty hidden">No puzzles match that search.</p>
+</main>
+
+<footer class="muted">More puzzles are on the way.</footer>
+<script src="/hub.js"></script>
+</body>
+</html>
