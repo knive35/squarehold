@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25 Horses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/puzzle.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/#puzzles" title="All puzzles" aria-label="All puzzles">←</a><div class="brand">25 Horses <span class="kicker">Puzzle</span></div></div>
+  <div class="row"><button id="rulesBtn" class="pill">How to play</button></div>
+</header>
+<main>
+  <div class="pz">
+    <div class="stage">
+      <div id="banner" class="banner"></div>
+      <svg id="track" viewBox="0 0 100 58" role="img" aria-label="Race track"></svg>
+      <div class="card">
+        <div class="row between"><h3>The stable</h3><span id="pickTxt" class="muted small"></span></div>
+        <div id="stable" class="stable"></div>
+        <div class="row wrap">
+          <button id="raceBtn" class="primary">Race!</button>
+          <button id="clearBtn">Clear picks</button>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="raceCount">0</b><span>races run</span></div>
+          <div class="stat"><b>7</b><span>best possible</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Your answer</h3>
+        <p class="muted small">Pick the fastest three, in order. You need to be sure: your races must prove it.</p>
+        <div class="answer">
+          <label>1st <select id="a0"></select></label>
+          <label>2nd <select id="a1"></select></label>
+          <label>3rd <select id="a2"></select></label>
+        </div>
+        <button id="submitBtn" class="primary">Check my answer</button>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>Stuck?</h3><button id="hintBtn">Get a hint</button></div>
+        <ul id="hints" class="hints"></ul>
+        <label class="toggle"><input id="greyOut" type="checkbox"> Grey out horses that can't be top 3</label>
+        <button id="revealBtn" class="ghost">Show the 7-race solution</button>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>Races</h3><button id="newBtn">New horses</button></div>
+        <ol id="log" class="log races"></ol>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>There are 25 horses. Each has a fixed speed, and no two are equal. You can't see the speeds.</li>
+      <li>The track has 5 lanes, so a race holds up to 5 horses. There's no stopwatch: a race only tells you the finishing order of the horses in it.</li>
+      <li>Pick horses in the stable, press <b>Race!</b>, and watch the order.</li>
+      <li>When your races <b>prove</b> which horses are the fastest, 2nd fastest and 3rd fastest of all 25, enter them and check your answer.</li>
+      <li>Try to do it in as few races as possible. The best possible is 7.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="solution">
+  <div class="rules-body">
+    <button class="close" aria-label="Close">×</button>
+    <h2>The 7-race solution</h2>
+    <ol>
+      <li><b>Races 1 to 5:</b> split the horses into 5 heats of 5 and race each heat. Every horse is now ranked inside its heat.</li>
+      <li><b>Race 6:</b> race the 5 heat winners. Call their heats A, B, C, D, E in the order the winners finished. A's winner is the fastest horse overall.</li>
+      <li>Now rule horses out. Everything in heats D and E is slower than at least 3 horses, so none of them can be top 3. In heat C only the winner can be (C1 already has A1 and B1 ahead). In heat B, only B1 and B2. In heat A, A2 and A3.</li>
+      <li><b>Race 7:</b> race A2, A3, B1, B2 and C1. The first two across the line are 2nd and 3rd overall.</li>
+    </ol>
+    <p class="muted">Why not 6? After the 5 heats every heat still has a horse that could be fastest, and you need one race to compare them. Then 5 candidates for 2nd and 3rd are left, which needs one more race.</p>
+    <button id="autoBtn" class="primary">Watch it on these horses</button>
+  </div>
+</dialog>
+
+<script src="/puzzle.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

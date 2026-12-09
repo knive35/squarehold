@@ -1,0 +1,11 @@
+{
+  "kind": "puzzle",
+  "title": "Water Jugs",
+  "tagline": "No markings, no measuring cup. Just pour.",
+  "description": "Measure an exact amount of water using jugs with no markings: fill them, empty them, and pour one into another. Seven levels, from the classic 3 and 5 litre jugs to sharing 12 litres fairly with no tap.",
+  "players": "Solo",
+  "minutes": "5 to 20",
+  "tags": ["Puzzle", "Logic"],
+  "color": "#2d7dd2",
+  "order": 104
+}

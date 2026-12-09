@@ -1,0 +1,11 @@
+{
+  "kind": "puzzle",
+  "title": "Twelve Coins",
+  "tagline": "One coin is fake. You get three weighings.",
+  "description": "Twelve coins look the same, but one is a fake that is a little heavier or lighter. With a balance scale and only three weighings, find the fake and say whether it's heavy or light. Easier 9-coin and harder 27-coin versions too.",
+  "players": "Solo",
+  "minutes": "5 to 20",
+  "tags": ["Puzzle", "Logic"],
+  "color": "#8a6d1d",
+  "order": 103
+}

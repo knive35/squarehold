@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Jugs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/puzzle.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/#puzzles" title="All puzzles" aria-label="All puzzles">←</a><div class="brand">Water Jugs <span class="kicker">Puzzle</span></div></div>
+  <div class="row"><button id="rulesBtn" class="pill">How to play</button></div>
+</header>
+<main>
+  <div class="pz">
+    <div class="stage">
+      <div id="levels" class="levels"></div>
+      <div id="banner" class="banner"></div>
+      <div class="bench">
+        <svg id="jugs" role="img" aria-label="Jugs"></svg>
+        <div id="jugBtns" class="jug-btns"></div>
+      </div>
+      <p id="howTxt" class="muted small center"></p>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="moves">0</b><span>moves</span></div>
+          <div class="stat"><b id="best">–</b><span>fewest possible</span></div>
+          <div class="stat"><b id="mine">–</b><span>your best</span></div>
+        </div>
+        <div class="row"><button id="undoBtn">Undo</button><button id="restartBtn">Restart level</button></div>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>Stuck?</h3><button id="hintBtn">Show the next best move</button></div>
+        <ul id="hints" class="hints"></ul>
+        <button id="revealBtn" class="ghost">Solve it for me</button>
+      </div>
+      <div class="card"><h3>Moves</h3><ol id="log" class="log"></ol></div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>The jugs have no markings. You only know how much each one holds when full.</li>
+      <li><b>Pour:</b> tap a jug, then tap another. Water flows until the first is empty or the second is full.</li>
+      <li><b>Fill</b> and <b>Empty</b> use the tap and the sink. Some levels have no tap: you can only pour between jugs.</li>
+      <li>Each level asks for an exact amount in one jug, or for the water to be shared out exactly. Try to match the fewest possible moves.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="/puzzle.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <pattern id="b" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#f0d9b5"/><rect width="25" height="25" fill="#9c6b43"/><rect x="25" y="25" width="25" height="25" fill="#9c6b43"/></pattern>
+    <g id="q"><path d="M4,20 L3,9 L7,14 L8,5 L11,13 L12.5,3 L14,13 L17,5 L18,14 L22,9 L21,20 Z" fill="#fbf7ff" stroke="#3b2266" stroke-width="1"/><rect x="4" y="19" width="17" height="3" rx="1" fill="#fbf7ff" stroke="#3b2266" stroke-width="1"/></g>
+  </defs>
+  <rect width="400" height="240" fill="#2b1a3d"/>
+  <rect x="100" y="0" width="200" height="200" fill="url(#b)" transform="translate(0 20)"/>
+  <rect x="100" y="20" width="200" height="200" fill="none" stroke="#4a2c17" stroke-width="6"/>
+  <g>
+    <use href="#q" x="100" y="20"/><use href="#q" x="200" y="45"/><use href="#q" x="275" y="70"/><use href="#q" x="225" y="95"/>
+    <use href="#q" x="150" y="120"/><use href="#q" x="250" y="145"/><use href="#q" x="125" y="170"/><use href="#q" x="175" y="195"/>
+  </g>
+  <text x="48" y="128" font-family="sans-serif" font-size="56" font-weight="800" fill="#c9a8f0" text-anchor="middle">8</text>
+  <text x="352" y="128" font-family="sans-serif" font-size="34" font-weight="800" fill="#c9a8f0" text-anchor="middle">92</text>
+</svg>

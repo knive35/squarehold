@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pancake Flip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/puzzle.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/#puzzles" title="All puzzles" aria-label="All puzzles">←</a><div class="brand">Pancake Flip <span class="kicker">Puzzle</span></div></div>
+  <div class="row"><button id="rulesBtn" class="pill">How to play</button></div>
+</header>
+<main>
+  <div class="pz">
+    <div class="stage">
+      <div id="banner" class="banner"></div>
+      <svg id="kitchen" role="img" aria-label="Pancake stack"></svg>
+      <div class="row wrap center-row">
+        <button id="undoBtn">Undo</button>
+        <button id="restartBtn">Start this stack again</button>
+        <button id="newBtn" class="primary">New stack</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="flips">0</b><span>flips</span></div>
+          <div class="stat"><b id="best">–</b><span>fewest possible</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Stack</h3>
+        <label>Pancakes
+          <select id="size"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+        </label>
+        <label class="toggle"><input id="burnt" type="checkbox"> Burnt side: every pancake must end golden side up</label>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>Stuck?</h3><button id="hintBtn">Show the next best flip</button></div>
+        <ul id="hints" class="hints"></ul>
+        <button id="revealBtn" class="ghost">Solve it for me</button>
+      </div>
+      <div class="card"><h3>Flips</h3><ol id="log" class="log"></ol></div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>The only move is a <b>flip</b>: slide the spatula under any pancake and turn over everything above it, all at once.</li>
+      <li>Tap a pancake to put the spatula under it and flip.</li>
+      <li>Goal: sort the stack so the smallest pancake is on top and the biggest is on the plate.</li>
+      <li><b>Burnt version:</b> each pancake has a burnt side. A flip turns pancakes over, so you also need every burnt side facing down at the end.</li>
+      <li>A simple method always works: bring the biggest unsorted pancake to the top, then flip it down into place. It's rarely the fewest flips, though. "Fewest possible" shows the real minimum for your stack.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="/puzzle.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
