@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb3d9"/><stop offset="1" stop-color="#e8f0f8"/></linearGradient>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a93a3"/><stop offset="1" stop-color="#5d6675"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bbd0"/><stop offset="1" stop-color="#c7d4e3"/></linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#sky)"/>
+  <path d="M0,170 L60,110 L110,150 L170,95 L230,160 L300,105 L400,175 V240 H0 Z" fill="url(#far)"/>
+  <path d="M40,240 L200,38 L360,240 Z" fill="url(#mtn)"/>
+  <path d="M200,38 L240,90 L222,84 L210,98 L196,82 L180,94 L168,80 Z" fill="#fff"/>
+  <path d="M200,38 L200,14" stroke="#2b2f38" stroke-width="2.5"/>
+  <path d="M200,15 L222,20 L200,26 Z" fill="#e0452b"/>
+  <!-- numbered tiles climbing the slope -->
+  <g font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+    <g transform="translate(120 196)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#7fc06a"/><text y="5" fill="#244">1</text></g>
+    <g transform="translate(150 168)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#4f9a60"/><text y="5" fill="#fff">2</text></g>
+    <g transform="translate(176 140)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#9b958c"/><text y="5" fill="#fff">3</text></g>
+    <g transform="translate(250 176)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#9b958c"/><text y="5" fill="#fff">3</text></g>
+    <g transform="translate(228 132)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#cfe2f3"/><text y="5" fill="#244">5</text></g>
+  </g>
+  <!-- clouds hiding the rules -->
+  <g fill="#fff" opacity=".92">
+    <ellipse cx="300" cy="120" rx="58" ry="17"/><ellipse cx="278" cy="108" rx="26" ry="15"/><ellipse cx="318" cy="105" rx="30" ry="18"/>
+    <ellipse cx="80" cy="92" rx="48" ry="14"/><ellipse cx="66" cy="82" rx="22" ry="13"/><ellipse cx="96" cy="80" rx="24" ry="15"/>
+  </g>
+  <g font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20" fill="#7d8aa0" text-anchor="middle"><text x="300" y="118">?</text><text x="80" y="92">?</text></g>
+  <!-- two climbers -->
+  <g transform="translate(150 162) scale(34)">
+    <path d="M-.3,.32 Q-.32,.02 0,0 Q.32,.02 .3,.32 Z" fill="#e0452b"/><circle cy="-.1" r=".19" fill="#f3c9a2"/>
+    <circle cx="-.065" cy="-.09" r=".025" fill="#1a1a1a"/><circle cx=".065" cy="-.09" r=".025" fill="#1a1a1a"/>
+    <path d="M-.2,-.14 Q-.2,-.38 0,-.38 Q.2,-.38 .2,-.14 Z" fill="#e0452b"/><rect x="-.215" y="-.17" width=".43" height=".07" rx=".035" fill="#fff"/><circle cy="-.41" r=".055" fill="#fff"/>
+  </g>
+  <g transform="translate(250 170) scale(34)">
+    <path d="M-.3,.32 Q-.32,.02 0,0 Q.32,.02 .3,.32 Z" fill="#2d7dd2"/><circle cy="-.1" r=".19" fill="#a8714c"/>
+    <circle cx="-.065" cy="-.09" r=".025" fill="#1a1a1a"/><circle cx=".065" cy="-.09" r=".025" fill="#1a1a1a"/>
+    <path d="M-.2,-.14 Q-.2,-.38 0,-.38 Q.2,-.38 .2,-.14 Z" fill="#2d7dd2"/><rect x="-.215" y="-.17" width=".43" height=".07" rx=".035" fill="#fff"/><circle cy="-.41" r=".055" fill="#fff"/>
+  </g>
+</svg>
