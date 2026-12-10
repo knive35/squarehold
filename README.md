@@ -40,6 +40,7 @@ Puzzles are single-player. The gallery shows them as one **Puzzles** card, which
 | Twelve Coins | `games/coins` | `/games/coins/` |
 | Water Jugs | `games/jugs` | `/games/jugs/` |
 | Eight Queens | `games/queens` | `/games/queens/` |
+| Shikaku | `games/shikaku` | `/games/shikaku/` |
 
 # Squarehold
 
@@ -233,6 +234,7 @@ Each puzzle checks your answer, gives step-by-step hints, and can show or play o
 - **Twelve Coins:** find the fake coin with a balance scale. Versions: 12 coins (heavier or lighter, 3 weighings), 9 coins (heavier, 2 weighings) and 27 coins (heavier, 3 weighings). A "tricky scale" option picks the fake as late as possible, so guessing never works.
 - **Water Jugs:** 7 levels of measuring with unmarked jugs, with or without a tap. A breadth-first solver gives the fewest moves and hints. Your best moves per level are saved in the browser.
 - **Eight Queens:** place n queens on a 4×4 to 10×10 board. Every distinct solution you find is saved (92 on 8×8). Hints suggest a safe square or which queen to move.
+- **Shikaku:** split the grid into rectangles so each holds exactly one number equal to its area. Drag to draw, tap to remove. A built-in generator makes fresh puzzles with exactly one solution (checked by an exact-cover solver) in 5×5, 7×7, 10×10, 12×12, 15×15 and 10×15, at easy, medium or hard. Puzzle codes like `10H-4821` replay the same puzzle anywhere, and there's a puzzle of the day. Options: mark rectangles that can't be right, fade finished numbers, show the size while drawing, hide the timer. Hints point out a wrong rectangle or a number that only fits one way. Best times (hint-free) and solve counts are saved per size and difficulty, and an unfinished puzzle resumes on reload.
 
 # Hedgerun
 

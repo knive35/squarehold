@@ -1,0 +1,11 @@
+{
+  "kind": "puzzle",
+  "title": "Shikaku",
+  "tagline": "Stitch the grid into rectangles, one number each.",
+  "description": "Split the grid into rectangles. Each rectangle holds exactly one number, and that number is its area. Fresh puzzles with one solution every time, in six sizes from 5x5 to 15x15 and three difficulties, plus a puzzle of the day.",
+  "players": "Solo",
+  "minutes": "3 to 25",
+  "tags": ["Puzzle", "Logic"],
+  "color": "#2a7f7a",
+  "order": 106
+}
