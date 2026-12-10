@@ -28,7 +28,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 Folders starting with `_` (like the template) are ignored.
 
 ## Adding a puzzle
-Puzzles are single-player and show up in their own **Puzzles** section of the gallery.
+Puzzles are single-player. The gallery shows them as one **Puzzles** card, which opens `/puzzles/` (`hub/public/puzzles/`) where every puzzle is listed.
 1. Create `games/<id>/` with a `game.json` that has `"kind": "puzzle"` (players is shown as written, e.g. `"Solo"`).
 2. Put the page in `public/`. No `server.js` is needed. Pages can use the shared `/puzzle.css` and `/puzzle.js` (toast, dialogs, local storage helpers) from `hub/public`.
 3. Keep the puzzle logic in a file that also loads in Node (see `games/horses/public/logic.js`) and add a test under `test/` to `npm test`.
