@@ -17,6 +17,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Fivefold | `games/fivefold` | `/games/fivefold/` |
 | Ninegrid | `games/ninegrid` | `/games/ninegrid/` |
 | Hedgerun | `games/hedgerun` | `/games/hedgerun/` |
+| Last Grain | `games/lastgrain` | `/games/lastgrain/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -258,3 +259,29 @@ Host options:
 | Jumping | Full (with side steps) or straight only |
 | Bots | 0 to 3, crafty or easy-going |
 | Turn timer | None, 30 s, 1 or 2 minutes |
+
+# Last Grain
+
+An original sealed time auction for 2 to 8 players. Bots can fill empty seats.
+
+- **Sand:** everyone starts with the same hourglass (time bank). It has to last the whole game.
+- **Each round:** everyone presses and holds the big hourglass (or the space bar). When everyone is ready, a short countdown runs. Letting go during the countdown sits the round out for free, and nobody else learns of it.
+- **The auction:** after the countdown, your sand drains while you hold. Let go whenever you like; an empty hourglass lets go for you. The longest hold wins the round's gem, everyone pays for what they held, and holds within 0.01 s are a tie with no winner.
+- **Hidden information:** no one sees when the others let go. The server only messages the player who let go, so there's no tell on the network either.
+- **End:** most gems wins; more sand left breaks ties. Everything (all times and banks) is revealed at the end.
+- **Bots:** three hidden styles (steady, gambler, patient). Each round they bid around their fair share of the sand with some noise, sometimes sit out, push harder when behind late, and pour everything into the last round.
+- If nobody is ready after 20 seconds the countdown starts anyway. Disconnecting while holding counts as letting go.
+
+Host options (with Quick / Standard / Long / Marathon presets):
+
+| Option | Choices |
+| --- | --- |
+| Sand each | 1, 2, 5 or 10 minutes |
+| Rounds | 5, 9, 13 or 19 |
+| Reveal after each round | Only who won, who won and their time, or everyone's times |
+| Rivals' hourglasses | Hidden or shown |
+| Your clock while holding | Shown or hidden (count in your head) |
+| Countdown | 3 or 5 seconds |
+| Last round | Worth 1 or 2 gems |
+| Bots | 0 to 5 |
+

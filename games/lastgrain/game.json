@@ -1,0 +1,10 @@
+{
+  "title": "Last Grain",
+  "tagline": "Hold on longer than everyone else. Spend less than anyone.",
+  "description": "A sealed time auction for 2 to 8. Each round everyone holds a button while their own hourglass drains. The last to let go wins the gem, but the sand never comes back and nobody sees when the others let go. Bots, bank sizes, round counts and reveal rules.",
+  "players": "2 to 8",
+  "minutes": "8 to 25",
+  "tags": ["Bluffing", "Auction", "Party", "Bots"],
+  "color": "#b5652b",
+  "order": 15
+}
