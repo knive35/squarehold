@@ -18,6 +18,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Ninegrid | `games/ninegrid` | `/games/ninegrid/` |
 | Hedgerun | `games/hedgerun` | `/games/hedgerun/` |
 | Last Grain | `games/lastgrain` | `/games/lastgrain/` |
+| Veiled Peak | `games/veiledpeak` | `/games/veiledpeak/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
