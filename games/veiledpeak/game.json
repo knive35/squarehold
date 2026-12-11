@@ -1,0 +1,10 @@
+{
+  "title": "Veiled Peak",
+  "tagline": "Race to the summit. The rules are hidden in the clouds.",
+  "description": "2 to 8 climbers race up a numbered mountain while sealed laws, unveiled one per round, decide which moves work. Gamble on bold moves, learn from what gets held back, and reach the peak first. Five mountains, a practice climb and bots.",
+  "players": "2 to 8",
+  "minutes": "15 to 30",
+  "tags": ["Deduction", "Race", "Bots"],
+  "color": "#34557a",
+  "order": 14
+}

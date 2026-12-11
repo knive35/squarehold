@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Veiled Peak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Veiled Peak</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <h1>Race to the summit. The rules are hidden in the clouds.</h1>
+    <p class="muted">2 to 8 climbers race up a numbered mountain. A few sealed laws decide which moves work, and they're in force from the very first step. One law is unveiled each round, so try bold moves, watch what fails, and work out the rest.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Climbers <span class="muted small">(up to 8; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start the climb</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div class="preview-row"><svg id="preview" aria-hidden="true"></svg><div id="castBox" class="cast"></div></div>
+        <div id="hostSettings" class="settings">
+          <label>Mountain
+            <select data-opt="map">
+              <option value="cone">Lone Cone (one steady peak)</option>
+              <option value="ridge">Knife Ridge (a high spine with steep flanks)</option>
+              <option value="crater">Crater Rim (climb the rim, dip, then the spire)</option>
+              <option value="terraces">Terraces (cliffs with a few stairways)</option>
+              <option value="wild">Wild Range (lumpy foothills and false peaks)</option>
+              <option value="random">Surprise me</option>
+            </select>
+          </label>
+          <label>Mountain size
+            <select data-opt="size"><option value="auto">Auto (grows with the number of climbers)</option><option value="9">9 × 9</option><option value="11">11 × 11</option><option value="13">13 × 13</option></select>
+          </label>
+          <label>Sealed laws
+            <select data-opt="laws"><option value="3">3 laws (gentle)</option><option value="5">5 laws (standard)</option><option value="7">7 laws (devious)</option></select>
+          </label>
+          <label>Unveiling
+            <select data-opt="pace"><option value="round">One law after every round</option><option value="two">One law every two rounds</option></select>
+          </label>
+          <label>Practice climb
+            <select data-opt="practice"><option value="3">3 practice rounds (laws stay sealed)</option><option value="5">5 practice rounds</option><option value="0">No practice</option></select>
+          </label>
+          <label>Round limit
+            <select data-opt="rounds"><option value="auto">Auto (size + 4)</option><option value="10">10 rounds</option><option value="15">15 rounds</option><option value="20">20 rounds</option><option value="25">25 rounds</option></select>
+          </label>
+          <label>Blocked moves
+            <select data-opt="blocked"><option value="public">Everyone sees what was tried</option><option value="private">Only the climber sees what they tried</option></select>
+          </label>
+          <label>Turn order
+            <select data-opt="order"><option value="rotate">Rotates every round</option><option value="lowest">Lowest climber moves first</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option></select>
+          </label>
+          <label>Turn timer
+            <select data-opt="turnSec"><option value="60">1 minute</option><option value="30">30 seconds</option><option value="90">90 seconds</option><option value="0">No timer</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="board-col">
+        <div id="banner" class="banner"></div>
+        <div class="timer"><div id="timerBar"></div></div>
+        <svg id="board" role="img" aria-label="Mountain board"></svg>
+        <div class="row center-row">
+          <button id="stayBtn" class="hidden">Stay put</button>
+          <span id="hint" class="muted small"></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <ol id="standings" class="standings"></ol>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next climb…</p>
+        </div>
+        <div class="card"><div id="climbers" class="climbers"></div></div>
+        <div class="card"><h3>Laws <span id="lawTally" class="muted small"></span></h3><div id="laws" class="laws"></div></div>
+        <div class="card"><h3>Log</h3><ul id="log" class="log"></ul></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li>Every tile has a number: its height. The summit sits in the middle. <b>First climber onto the summit wins.</b> If nobody makes it before the round limit, the highest climber wins (ties go to whoever is nearer the middle).</li>
+      <li>Climbers first pick a starting tile on the outer edge, one at a time. Two climbers can never share a tile.</li>
+      <li>Each round everyone moves once, in turn. The <b>base rule</b>, known to all: step one tile up, down, left or right, to a tile <b>at most 1 higher</b> (going down any amount is fine). You may also stay put.</li>
+      <li>On top of that, a few <b>sealed laws</b> are in force from the start. Some forbid moves the base rule allows; others allow extra moves. Nobody knows which ones are in play.</li>
+      <li>You can <b>try any move</b> up to 3 tiles away. If the laws allow it, you go. If not, you're held back and lose your turn. Glowing tiles are the moves that look legal from what's known so far; tap any other tile twice to gamble on it.</li>
+      <li>After each round one sealed law is unveiled to everyone, until all are known.</li>
+      <li>With a practice climb, everyone plays a few rounds first with the same sealed laws (none get unveiled), then goes back to camp for the real race.</li>
+      <li>Stars at the end: 3 for reaching the summit, 1 for each other climber in the top half.</li>
+    </ul>
+    <h3>The codex: every law that might be in play</h3>
+    <div id="codex" class="codex"></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
