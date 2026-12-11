@@ -125,8 +125,9 @@ module.exports = function attach(io) {
       if (err) return fail(err);
       changed(room);
     };
-    socket.on('press', act((g, _m, now) => g.press(me.id, now)));
-    socket.on('release', act((g, _m, now) => g.release(me.id, now)));
+    const kindOf = (m) => (m && m.kind === 'fake' ? 'fake' : 'real');
+    socket.on('press', act((g, m, now) => g.press(me.id, now, kindOf(m))));
+    socket.on('release', act((g, m, now) => g.release(me.id, now, kindOf(m))));
 
     socket.on('leave', () => leave(true));
     socket.on('disconnect', () => leave(false));

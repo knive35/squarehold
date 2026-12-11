@@ -71,6 +71,9 @@
           <label>Last round
             <select data-opt="finalDouble"><option value="no">Worth 1 gem</option><option value="yes">Worth 2 gems</option></select>
           </label>
+          <label>Fake button (bluffing)
+            <select data-opt="bluff"><option value="off">Off</option><option value="3">On: 3 bluffs each</option><option value="5">On: 5 bluffs each</option><option value="unlimited">On: unlimited bluffs</option></select>
+          </label>
           <label>Bots
             <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option></select>
           </label>
@@ -87,6 +90,7 @@
         <div class="stage">
           <button id="holdBtn" class="hold" aria-label="Press and hold"><div id="glass"></div><div id="count" class="count hidden"></div></button>
           <div id="readout" class="readout"></div>
+          <button id="fakeBtn" class="fake hidden" aria-label="Fake hold: press and hold"><span id="fakeIcon"></span><span class="ft"><b>Fake hold</b><small id="fakeLeft"></small></span></button>
           <p id="hint" class="muted small center"></p>
         </div>
         <div id="resultBox" class="result hidden"></div>
@@ -120,6 +124,7 @@
       <li>Whoever held on <b>longest</b> wins the round's gem. Holds within 0.01 seconds of each other are a tie, and nobody wins that gem. Everyone pays for the time they held, win or lose.</li>
       <li>You never see when the others let go. If you're the last one holding, you won't know it, so you keep paying until you let go.</li>
       <li>After the last round, the most gems wins. If that's tied, the player with more sand left wins.</li>
+      <li><b>Fake button (if the host turns it on):</b> everyone gets a lantern that glows while they hold <i>anything</i>, and everyone can see every lantern. The fake button lights your lantern but spends no sand and can't win. So in this mode letting go of the real hourglass shows, unless you press the fake button first to cover it. Use it to pretend you're still bidding, or to look like you're bidding when you sat out. Hold <b>F</b> on a keyboard. Each round you use it costs one bluff, however many times you press it.</li>
       <li>If nobody is ready after 20 seconds, the countdown starts anyway, and anyone not holding sits out. Leaving or losing connection while holding counts as letting go.</li>
     </ul>
   </div>

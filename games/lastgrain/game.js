@@ -3,6 +3,9 @@
 // Each round everyone presses and holds; after a short countdown the sand starts to run.
 // Let go whenever you like. Whoever held on longest wins the round's gem, but every grain
 // you spend is gone for good. Nobody sees when the others let go.
+// Bluff mode: everyone has a lantern that glows while they hold anything, and a fake
+// button that lights it without spending sand (and can't win). Lanterns are public,
+// so letting go shows, unless you cover it with a fake hold.
 
 const OPTIONS = {
   bankSec: [60, 120, 300, 600],
@@ -13,8 +16,9 @@ const OPTIONS = {
   clock: ['shown', 'hidden'],
   finalDouble: ['yes', 'no'],
   bots: [0, 1, 2, 3, 4, 5],
+  bluff: ['off', 3, 5, 'unlimited'],
 };
-const DEFAULTS = { bankSec: 120, rounds: 9, countdownSec: 5, reveal: 'time', banks: 'hidden', clock: 'shown', finalDouble: 'no', bots: 0 };
+const DEFAULTS = { bankSec: 120, rounds: 9, countdownSec: 5, reveal: 'time', banks: 'hidden', clock: 'shown', finalDouble: 'no', bots: 0, bluff: 'off' };
 const BOT_NAMES = ['Sable', 'Juniper', 'Marrow', 'Tamsin', 'Quill'];
 const BOT_STYLES = ['steady', 'gambler', 'patient'];
 const TIE_MS = 10; // holds within 0.01 s count as a tie
@@ -38,7 +42,9 @@ class LastGrain {
     this.countdownMs = o.countdownSec * 1000;
     this.readyMs = (o.readySec ?? 20) * 1000;
     this.resultMs = (o.resultSec ?? 6) * 1000;
-    const mk = (p) => ({ id: p.id, name: p.name, bot: p.bot || null, online: true, bank: this.bankMs, gems: 0, holding: false, inRound: false, held: null });
+    this.bluff = o.bluff && o.bluff !== 'off';
+    const fakes = !this.bluff ? 0 : o.bluff === 'unlimited' ? Infinity : Number(o.bluff);
+    const mk = (p) => ({ id: p.id, name: p.name, bot: p.bot || null, online: true, bank: this.bankMs, gems: 0, holding: false, inRound: false, held: null, fake: false, fakesLeft: fakes, fakeRound: 0 });
     this.players = humans.map(mk);
     for (let b = 0; b < (o.bots || 0); b++) {
       this.players.push(mk({ id: `bot${b}`, name: BOT_NAMES[b % BOT_NAMES.length], bot: BOT_STYLES[Math.floor(this.rand() * BOT_STYLES.length)] }));
@@ -57,6 +63,9 @@ class LastGrain {
   value(r = this.round) { return this.o.finalDouble === 'yes' && r === this.rounds ? 2 : 1; }
   eligible(p) { return p.bank > 0 && (p.bot || p.online); }
   all() { this.notifyAll = true; }
+  lit(p) { return p.holding || p.fake; }
+  // A real let-go is secret normally, but in bluff mode it can put your lantern out.
+  quietly(p) { if (this.bluff) this.all(); else this.only(p); }
   only(p) { if (!p.bot) this.notifyIds.add(p.id); }
   // The server asks who needs a fresh view: everyone, or just some players (so a quiet
   // release during the auction never shows up as a message to anyone else).
@@ -74,16 +83,17 @@ class LastGrain {
     this.phaseEnd = now + this.readyMs;
     this.auctionStart = null;
     for (const p of this.players) {
-      p.holding = false; p.inRound = false; p.held = null; p.plan = null;
+      p.holding = false; p.inRound = false; p.held = null; p.plan = null; p.fake = false; p.fakeOffAt = null; p.swapFake = false;
       p.pressAt = p.bot && p.bank > 0 ? now + 400 + Math.floor(this.rand() * 1400) : null;
     }
     this.all();
     if (!this.players.some((p) => p.bank > 0)) this.endRound(now);
   }
 
-  press(id, now) {
+  press(id, now, kind = 'real') {
     const p = this.players[this.idx(id)];
     if (!p) return 'You are watching this game';
+    if (kind === 'fake') return this.pressFake(p, now);
     if (this.phase !== 'ready') return null; // ignore late presses quietly
     if (p.bank <= 0) return 'Your hourglass is empty';
     if (p.holding) return null;
@@ -93,11 +103,30 @@ class LastGrain {
     return null;
   }
 
-  release(id, now) {
+  // Fake holds: light your lantern for free. Each round you use one counts against your limit.
+  pressFake(p, now) {
+    if (!this.bluff) return 'Bluffing is off in this game';
+    if (!['ready', 'countdown', 'auction'].includes(this.phase) || p.fake) return null;
+    if (p.fakeRound !== this.round) {
+      if (p.fakesLeft <= 0) return 'No bluffs left';
+      p.fakesLeft--; p.fakeRound = this.round;
+    }
+    p.fake = true;
+    this.all();
+    if (this.phase === 'ready') this.maybeCountdown(now);
+    return null;
+  }
+
+  release(id, now, kind = 'real') {
     const p = this.players[this.idx(id)];
-    if (!p || !p.holding) return null;
+    if (!p) return null;
+    if (kind === 'fake' || kind === 'all') {
+      if (p.fake) { p.fake = false; p.fakeOffAt = null; this.all(); }
+      if (kind === 'fake') return null;
+    }
+    if (!p.holding) return null;
     if (this.phase === 'ready') { p.holding = false; this.all(); return null; }
-    if (this.phase === 'countdown') { p.holding = false; this.only(p); return null; }
+    if (this.phase === 'countdown') { p.holding = false; this.quietly(p); return null; }
     if (this.phase === 'auction') { this.stop(p, Math.min(now, this.auctionStart + p.bank)); return null; }
     return null;
   }
@@ -106,14 +135,14 @@ class LastGrain {
     const p = this.players[this.idx(id)];
     if (!p) return;
     p.online = online;
-    if (!online) this.release(id, now);
+    if (!online) this.release(id, now, 'all');
     else if (this.phase === 'ready') this.maybeCountdown(now);
   }
 
   maybeCountdown(now) {
     if (this.phase !== 'ready') return;
     const need = this.players.filter((p) => this.eligible(p));
-    if (need.length && need.every((p) => p.holding)) this.beginCountdown(now);
+    if (need.length && need.every((p) => this.lit(p))) this.beginCountdown(now);
   }
 
   beginCountdown(now) {
@@ -124,6 +153,8 @@ class LastGrain {
       if (p.bot && p.holding) {
         p.plan = this.botPlan(p);
         p.releaseAt = p.plan === 'sit' ? now + Math.floor(this.countdownMs * (0.3 + this.rand() * 0.5)) : null;
+        // A sitting-out bot sometimes keeps its lantern lit with a fake hold.
+        p.swapFake = p.plan === 'sit' && this.bluff && p.fakesLeft > 0 && this.rand() < 0.5;
       }
     }
     this.all();
@@ -148,7 +179,9 @@ class LastGrain {
     p.bank -= held;
     p.holding = false;
     p.releaseAt = null;
-    this.only(p);
+    this.quietly(p);
+    // Bots sometimes cover a real let-go with a fake hold for a few seconds.
+    if (p.bot && this.bluff && p.fakesLeft > 0 && this.rand() < 0.35) this.botFake(p, t, t + 1000 + Math.floor(this.rand() * 6000));
     if (!this.players.some((q) => q.holding)) this.endRound(t);
   }
 
@@ -169,7 +202,7 @@ class LastGrain {
       winTime: winner ? winner.held : tie ? best : null,
       times: this.players.map((p) => (p.inRound ? p.held : null)),
     });
-    for (const p of this.players) { p.holding = false; p.releaseAt = null; }
+    for (const p of this.players) { p.holding = false; p.releaseAt = null; p.fake = false; p.fakeOffAt = null; }
     this.auctionStart = null;
     const noSand = !this.players.some((p) => p.bank > 0);
     if (this.round >= this.rounds || noSand) {
@@ -181,6 +214,10 @@ class LastGrain {
       this.phaseEnd = t + this.resultMs;
     }
     this.all();
+  }
+
+  botFake(p, t, until) {
+    if (this.pressFake(p, t) === null && p.fake) p.fakeOffAt = until;
   }
 
   // How long a bot means to hold this round, or 'sit' to drop out during the countdown.
@@ -206,6 +243,7 @@ class LastGrain {
       if (this.phase === 'ready' && p.pressAt != null && !p.holding) t = Math.min(t, p.pressAt);
       if ((this.phase === 'countdown' || this.phase === 'auction') && p.holding && p.releaseAt != null) t = Math.min(t, p.releaseAt);
       if (this.phase === 'auction' && p.holding) t = Math.min(t, this.auctionStart + p.bank);
+      if ((this.phase === 'countdown' || this.phase === 'auction') && p.fake && p.fakeOffAt != null) t = Math.min(t, p.fakeOffAt);
     }
     return t === Infinity ? null : t;
   }
@@ -228,9 +266,16 @@ class LastGrain {
       this.maybeCountdown(t);
       if (this.phase === 'ready' && t >= this.phaseEnd) this.beginCountdown(t);
     } else if (this.phase === 'countdown') {
-      for (const p of this.players) if (p.holding && p.releaseAt != null && p.releaseAt <= t) { p.holding = false; p.releaseAt = null; }
+      for (const p of this.players) {
+        if (p.holding && p.releaseAt != null && p.releaseAt <= t) {
+          p.holding = false; p.releaseAt = null; this.quietly(p);
+          if (p.swapFake) this.botFake(p, t, this.phaseEnd + 2000 + Math.floor(this.rand() * 10000));
+        }
+        if (p.fake && p.fakeOffAt != null && p.fakeOffAt <= t) { p.fake = false; p.fakeOffAt = null; this.all(); }
+      }
       if (t >= this.phaseEnd) this.beginAuction(this.phaseEnd);
     } else if (this.phase === 'auction') {
+      for (const p of this.players) if (p.fake && p.fakeOffAt != null && p.fakeOffAt <= t) { p.fake = false; p.fakeOffAt = null; this.all(); }
       // Earliest stopper first (a bot letting go, or someone's sand running out).
       let first = null, at = Infinity;
       for (const p of this.players) {
@@ -261,14 +306,15 @@ class LastGrain {
     return {
       phase: this.phase, round: this.round, rounds: this.rounds, value: this.value(),
       phaseEnd: this.phaseEnd, auctionStart: this.auctionStart, bankMs: this.bankMs,
-      options: { reveal: r, banks: this.o.banks, clock: this.o.clock, finalDouble: this.o.finalDouble, countdownSec: this.o.countdownSec },
+      options: { reveal: r, banks: this.o.banks, clock: this.o.clock, finalDouble: this.o.finalDouble, countdownSec: this.o.countdownSec, bluff: this.o.bluff || 'off' },
       players: this.players.map((p, i) => ({
         name: p.name, bot: !!p.bot, online: p.bot ? true : p.online, gems: p.gems,
-        ready: this.phase === 'ready' ? p.holding : null,
+        ready: this.phase === 'ready' ? this.lit(p) : null,
+        lit: this.bluff && ['ready', 'countdown', 'auction'].includes(this.phase) ? this.lit(p) : null,
         bank: showBanks || i === seat ? p.bank : null,
         place: order ? order.find((x) => x.i === i).place : null,
       })),
-      me: seat >= 0 ? (() => { const p = this.players[seat]; return { holding: p.holding, inRound: p.inRound, bank: p.bank, held: p.held }; })() : null,
+      me: seat >= 0 ? (() => { const p = this.players[seat]; return { holding: p.holding, inRound: p.inRound, bank: p.bank, held: p.held, fake: p.fake, fakesLeft: p.fakesLeft === Infinity ? null : p.fakesLeft, fakeFree: p.fakeRound === this.round }; })() : null,
       history,
     };
   }
