@@ -271,6 +271,7 @@ An original sealed time auction for 2 to 8 players. Bots can fill empty seats.
 - **Hidden information:** no one sees when the others let go. The server only messages the player who let go, so there's no tell on the network either.
 - **End:** most gems wins; more sand left breaks ties. Everything (all times and banks) is revealed at the end.
 - **Bots:** three hidden styles (steady, gambler, patient). Each round they bid around their fair share of the sand with some noise, sometimes sit out, push harder when behind late, and pour everything into the last round.
+- **Fake button (bluff mode, host option):** every player has a lantern that glows while they hold anything, and all lanterns are public. The fake button (or the F key) lights your lantern without spending sand and can't win. So a real let-go shows, unless you press the fake button first to cover it. Each round you use it costs one bluff (3, 5 or unlimited per game). Bots bluff too: they sometimes keep a lantern lit after sitting out or letting go.
 - If nobody is ready after 20 seconds the countdown starts anyway. Disconnecting while holding counts as letting go.
 
 Host options (with Quick / Standard / Long / Marathon presets):
@@ -284,5 +285,6 @@ Host options (with Quick / Standard / Long / Marathon presets):
 | Your clock while holding | Shown or hidden (count in your head) |
 | Countdown | 3 or 5 seconds |
 | Last round | Worth 1 or 2 gems |
+| Fake button | Off, or on with 3, 5 or unlimited bluffs each |
 | Bots | 0 to 5 |
 

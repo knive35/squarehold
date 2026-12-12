@@ -120,3 +120,58 @@ for (let seed = 1; seed <= 30; seed++) {
   assert.strictEqual(g.phase, 'countdown');
 }
 console.log('lastgrain ok');
+
+// Bluff mode: a fake hold lights your lantern, spends nothing, can't win, and is limited.
+{
+  const { LastGrain: LG } = require('../game');
+  const g = new LG(P(3), { bankSec: 60, rounds: 3, countdownSec: 3, bluff: 3, resultSec: 1, seed: 11 });
+  g.start(0);
+  assert.strictEqual(g.press('p0', 0, 'fake'), null);
+  g.press('p1', 0); g.press('p2', 0);
+  assert.strictEqual(g.phase, 'countdown', 'a fake hold counts as ready');
+  // Everyone sees lanterns; a fake one looks just like a real one.
+  assert.deepStrictEqual(g.state('p1').players.map((p) => p.lit), [true, true, true]);
+  assert.strictEqual(g.state('p1').players[0].fakesLeft, undefined, 'bluff counts stay private');
+  g.tick(3000);
+  assert.strictEqual(g.phase, 'auction');
+  assert.ok(!g.players[0].inRound, 'a fake hold is not a bid');
+  g.takeNotify();
+  // Letting go for real is visible in bluff mode...
+  g.release('p1', 4000);
+  assert.strictEqual(g.takeNotify().all, true);
+  assert.deepStrictEqual(g.state('p0').players.map((p) => p.lit), [true, false, true]);
+  // ...unless you cover it with a fake hold first.
+  g.press('p2', 4500, 'fake');
+  assert.ok(g.players[2].holding && g.players[2].fake, 'can hold both at once');
+  assert.deepStrictEqual(g.state('p0').players.map((p) => p.lit), [true, false, true]);
+  g.release('p2', 4600);
+  assert.strictEqual(g.phase, 'result', 'round ends when the last real hold ends');
+  assert.strictEqual(g.history[0].winner, 2);
+  assert.strictEqual(g.players[0].bank, 60000, 'fake holds are free');
+  assert.deepStrictEqual(g.players.map((p) => p.fakesLeft), [2, 3, 2]);
+  assert.ok(g.players.every((p) => !p.fake), 'lanterns go out between rounds');
+  // Several fake presses in one round only use one bluff.
+  g.tick(5600);
+  g.press('p0', 5600, 'fake'); g.release('p0', 5700, 'fake'); g.press('p0', 5800, 'fake');
+  assert.strictEqual(g.players[0].fakesLeft, 1);
+  // Bluffs run out.
+  const h = new LG(P(2), { bluff: 3, seed: 12 });
+  h.start(0); h.players[0].fakesLeft = 0;
+  assert.match(h.press('p0', 0, 'fake'), /No bluffs/);
+  // Off by default.
+  const k = new LG(P(2), { seed: 13 });
+  k.start(0);
+  assert.match(k.press('p0', 0, 'fake'), /off/);
+  assert.strictEqual(k.state('p0').players[0].lit, null);
+}
+// Bots bluff and still finish games cleanly.
+for (let seed = 1; seed <= 20; seed++) {
+  const { LastGrain: LG } = require('../game');
+  const g = new LG([], { bots: 5, bankSec: 60, rounds: 9, bluff: 'unlimited', seed });
+  g.start(0);
+  let t = 0, fakes = 0;
+  while (!g.finished && t < 3e6) { t += 50; g.tick(t); fakes += g.players.filter((p) => p.fake).length; }
+  assert.ok(g.finished);
+  if (seed === 1) assert.ok(fakes > 0, 'bots use fake holds');
+}
+console.log('lastgrain bluff ok');

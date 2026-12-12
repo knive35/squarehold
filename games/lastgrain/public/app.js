@@ -122,6 +122,15 @@
       <rect x="3" y="9" width="94" height="2.5" fill="${color}"/><rect x="3" y="138.5" width="94" height="2.5" fill="${color}"/>
       <circle cx="12" cy="7.5" r="1.6" fill="#f0c47a"/><circle cx="88" cy="7.5" r="1.6" fill="#f0c47a"/><circle cx="12" cy="142.5" r="1.6" fill="#f0c47a"/><circle cx="88" cy="142.5" r="1.6" fill="#f0c47a"/></svg>`;
   }
+  // A small lantern: lit while that player holds anything (bluff mode).
+  function lantern(lit) {
+    return `<svg viewBox="0 0 20 26"><path d="M7 3h6M10 1v2" stroke="#5e3517" stroke-width="1.6" stroke-linecap="round"/>
+      ${lit ? '<circle cx="10" cy="14" r="10" fill="#ffcf7a" opacity=".35"/>' : ''}
+      <rect x="4" y="4" width="12" height="3" rx="1" fill="#7a4a24"/><rect x="4" y="21" width="12" height="3" rx="1" fill="#7a4a24"/>
+      <rect x="5" y="7" width="10" height="14" rx="3" fill="${lit ? '#ffd58a' : '#5d5560'}" stroke="#7a4a24" stroke-width="1.2"/>
+      ${lit ? '<path d="M10 10c2 2 2 4 0 7-2-3-2-5 0-7z" fill="#e4572e"/>' : ''}</svg>`;
+  }
+  $('fakeIcon').innerHTML = lantern(true);
   const mini = (seat, px = 22) => `<span style="display:inline-block;width:${px * 0.67}px;height:${px}px">${hourglass(0.6, { color: PC[seat % PC.length] })}</span>`;
   // Dusk over the dunes, with an hourglass and a few gems.
   function scene() {
@@ -181,7 +190,7 @@
     if (!$('preview').firstChild) $('preview').innerHTML = scene();
     const per = s.bankSec / s.rounds;
     $('castBox').innerHTML = k < 2 ? 'Need 2 players: invite a friend or add a bot.'
-      : `<b>${k} players</b>, <b>${fmtBank(s.bankSec * 1000)}</b> of sand each, <b>${s.rounds} gems</b> up for grabs${s.finalDouble === 'yes' ? ' (the last one counts double)' : ''}. Spread evenly, that's about <b>${per.toFixed(0)} s</b> a round, but you can't win them all.`;
+      : `<b>${k} players</b>, <b>${fmtBank(s.bankSec * 1000)}</b> of sand each, <b>${s.rounds} gems</b> up for grabs${s.finalDouble === 'yes' ? ' (the last one counts double)' : ''}. Spread evenly, that's about <b>${per.toFixed(0)} s</b> a round, but you can't win them all.${s.bluff !== 'off' ? ` Lanterns are public and everyone gets a fake button (${s.bluff === 'unlimited' ? 'unlimited bluffs' : `${s.bluff} bluffs each`}).` : ''}`;
     $('startBtn').classList.toggle('hidden', !room.isHost);
     $('startBtn').disabled = k < 2;
     $('startBtn').textContent = k < 2 ? 'Waiting for a second player (or add a bot)' : 'Start';
@@ -218,8 +227,35 @@
     e.preventDefault(); press();
   });
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') { e.preventDefault(); release(); } });
-  window.addEventListener('blur', release);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+  // The fake button: lights your lantern without spending sand.
+  let downFake = false;
+  const bluffOn = () => g() && g().options.bluff && g().options.bluff !== 'off';
+  function pressFake() {
+    if (!seated() || downFake || !bluffOn()) return;
+    downFake = true;
+    socket.emit('press', { kind: 'fake' });
+    paint();
+  }
+  function releaseFake() {
+    if (!downFake) return;
+    downFake = false;
+    if (seated()) socket.emit('release', { kind: 'fake' });
+    paint();
+  }
+  const fbtn = $('fakeBtn');
+  fbtn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { fbtn.setPointerCapture(e.pointerId); } catch {} pressFake(); });
+  fbtn.addEventListener('pointerup', releaseFake);
+  fbtn.addEventListener('pointercancel', releaseFake);
+  fbtn.addEventListener('lostpointercapture', releaseFake);
+  fbtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyF' || e.repeat || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '') || rules.open) return;
+    if (!seated() || $('gameScreen').classList.contains('hidden')) return;
+    e.preventDefault(); pressFake();
+  });
+  window.addEventListener('keyup', (e) => { if (e.code === 'KeyF') releaseFake(); });
+  window.addEventListener('blur', () => { release(); releaseFake(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); releaseFake(); } });
 
   // ---------- game ----------
   const serverNow = () => Date.now() + offset;
@@ -247,6 +283,13 @@
     const visual = (me && me.holding) || (down && st.phase === 'ready');
     btn.classList.toggle('down', !!visual);
     btn.disabled = !me;
+    const bluffing = bluffOn() && me && ['ready', 'countdown', 'auction'].includes(st.phase);
+    fbtn.classList.toggle('hidden', !bluffing);
+    if (bluffing) {
+      fbtn.classList.toggle('down', !!me.fake || downFake);
+      $('fakeLeft').textContent = me.fakesLeft == null ? 'unlimited bluffs' : me.fakeFree ? `in use this round · ${me.fakesLeft} left` : `${me.fakesLeft} bluff${me.fakesLeft === 1 ? '' : 's'} left`;
+      fbtn.disabled = me.fakesLeft === 0 && !me.fakeFree;
+    }
 
     // Countdown numbers.
     const left = st.phaseEnd != null ? st.phaseEnd - serverNow() : null;
@@ -273,11 +316,11 @@
       if (me.inRound && me.holding) {
         big = clockHidden ? 'Holding…' : fmt(L.el);
         small = clockHidden ? 'Count in your head' : `${fmtBank(L.bank)} left`;
-        hint = 'Let go whenever you like. You won\'t know when the others let go.';
+        hint = bluffOn() ? 'Let go whenever you like. Rivals see your lantern go out, unless you hold the fake button first.' : 'Let go whenever you like. You won\'t know when the others let go.';
       } else if (me.inRound) {
         big = `You held ${fmt(me.held)}`; small = bankTxt;
-        hint = 'Waiting for everyone else to let go…';
-      } else { big = 'Sitting out'; small = bankTxt; hint = 'The others are bidding. Your sand is safe this round.'; }
+        hint = me.fake ? 'Your lantern is still lit with a fake hold. Waiting for everyone else to let go…' : 'Waiting for everyone else to let go…';
+      } else { big = me.fake ? 'Bluffing' : 'Sitting out'; small = bankTxt; hint = me.fake ? 'Your lantern is lit, but you aren\'t bidding and spend nothing.' : 'The others are bidding. Your sand is safe this round.'; }
     } else if (st.phase === 'result' || st.phase === 'over') {
       big = ''; small = '';
       hint = st.phase === 'result' && left != null ? `Next round in ${Math.max(0, Math.ceil(left / 1000))} s` : '';
@@ -311,7 +354,8 @@
       const bar = p.bank != null ? `<div class="bar"><i style="width:${(100 * p.bank / st.bankMs).toFixed(1)}%"></i></div><span class="muted small">${fmtBank(p.bank)} left</span>` : '<span class="muted small">sand hidden</span>';
       const rdy = st.phase === 'ready' && p.ready != null ? `<span class="rdy ${p.ready ? 'yes' : 'no'}">${p.ready ? 'ready' : p.online ? 'waiting' : 'offline'}</span>` : '';
       const place = p.place ? `<span class="place">#${p.place}</span>` : '';
-      return `<div class="pl${i === room.seat ? ' me' : ''}${p.online ? '' : ' off'}" style="--c:${PC[i % PC.length]}">${mini(i, 26)}<div class="name"><b>${esc(p.name)}${i === room.seat ? ' (you)' : ''}${p.bot ? ' <span class="muted small">bot</span>' : ''}</b>${bar}</div><div class="score">${place}${rdy}${p.gems}${gem(1, 18).replace('<svg', '<svg aria-label="gems"')}</div></div>`;
+      const lamp = p.lit != null && st.phase !== 'ready' ? `<span class="lamp" title="${p.lit ? 'Lantern lit' : 'Lantern out'}">${lantern(p.lit)}</span>` : '';
+      return `<div class="pl${i === room.seat ? ' me' : ''}${p.online ? '' : ' off'}" style="--c:${PC[i % PC.length]}">${mini(i, 26)}<div class="name"><b>${esc(p.name)}${i === room.seat ? ' (you)' : ''}${p.bot ? ' <span class="muted small">bot</span>' : ''}</b>${bar}</div><div class="score">${place}${rdy}${lamp}${p.gems}${gem(1, 18).replace('<svg', '<svg aria-label="gems"')}</div></div>`;
     }).join('');
 
     // History.
