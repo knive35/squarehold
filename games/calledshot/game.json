@@ -1,0 +1,10 @@
+{
+  "title": "Called Shot",
+  "tagline": "Name the hand. Shoot it down.",
+  "description": "Hold'em with numbered cards and no suits for 2 to 6. Two betting rounds with no checking, then everyone may call a shot: name one hand, and whoever holds it counts for nothing. Escape line or last one standing, sealed or open shots, and bots.",
+  "players": "2 to 6",
+  "minutes": "15 to 40",
+  "tags": ["Cards", "Betting", "Bluffing", "Bots"],
+  "color": "#7a1f24",
+  "order": 16
+}

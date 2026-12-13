@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Called Shot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span class="logo"></span>Called Shot</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Name the hand. Shoot it down.</h1>
+    <p class="muted">Hold'em with numbered cards and no suits. Bet without ever checking, then, before the cards turn over, call your shot: name one hand, and whoever holds it counts for nothing. 2 to 6 players; bots can fill seats.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(up to 6; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div class="preview-row"><div id="preview" aria-hidden="true"></div><div id="castBox" class="cast"></div></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="quick">Quick</button><button data-preset="classic">Classic</button><button data-preset="deep">Deep stacks</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Starting chips
+            <select data-opt="startChips"><option value="24">24</option><option value="40">40</option><option value="60">60</option><option value="100">100</option></select>
+          </label>
+          <label>How it ends
+            <select data-opt="goal"><option value="escape">Escape line (last one left loses)</option><option value="last">Last one standing wins</option></select>
+          </label>
+          <label>Ante each hand
+            <select data-opt="ante"><option value="flat">1 chip</option><option value="rising">Rising: +1 every 5 hands</option></select>
+          </label>
+          <label>Called shots
+            <select data-opt="shots"><option value="open">Out loud, in turn</option><option value="sealed">Sealed, revealed at showdown</option></select>
+          </label>
+          <label>Time per move
+            <select data-opt="turnSec"><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="0">No limit</option></select>
+          </label>
+          <label>Hand limit
+            <select data-opt="maxHands"><option value="0">None</option><option value="15">15 hands</option><option value="30">30 hands</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="table" class="table">
+          <div id="seats"></div>
+          <div class="center">
+            <div id="board" class="board"></div>
+            <div id="pot" class="pot"></div>
+            <div id="shotTags" class="shot-tags"></div>
+          </div>
+          <div id="resultBox" class="result hidden"></div>
+        </div>
+        <div id="actions" class="actions"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3>Table</h3><span id="lineInfo" class="muted small"></span></div><div id="players" class="players"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Hand log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>The deck</b> is the numbers 1 to 10, four of each. There are no suits, so there are no flushes.</li>
+      <li><b>Each hand</b> everyone antes (1 chip, unless the host picked a rising ante) and gets 2 private cards. Two shared cards go face up.</li>
+      <li><b>Betting, round one:</b> starting with the opener, each player bets, calls, raises or folds. <b>There is no checking</b>: the opener must bet at least 1 or fold. The round ends when everyone still in has put in the same amount.</li>
+      <li>Two more shared cards go face up, and there's a second round of betting the same way.</li>
+      <li><b>Bet cap:</b> nobody can put more into a hand than the smallest stack at the table had when it started. So there are never side pots, and the short stack is always all in at the cap.</li>
+      <li><b>Call your shot:</b> before the cards are shown, each player still in may name one hand by its type and top number, like <i>Straight to 8</i> (4-5-6-7-8), <i>Two pair, 7s up</i> or <i>Full house, 3s full</i> (three 3s and any pair). Anyone whose hand is exactly that is shot down and counts for nothing, even if it was the best. You may hold fire instead. Out loud, shots go in turn from the opener and everyone hears them; sealed, everyone picks at once and they're revealed at the showdown.</li>
+      <li><b>Your hand</b> is the best five of your 2 private cards and the 4 shared ones. From best to worst: four of a kind, full house, straight, three of a kind, two pair, pair, high card.</li>
+      <li><b>Showdown:</b> the best hand that wasn't shot down takes the pot. Equal hands are decided by the hand's numbers (three 9s beat three 8s; a full house of 3s beats one of 2s), then the higher private card, then the other private card. Still tied, or every hand shot down: split the pot, odd chips going in turn from the opener.</li>
+      <li><b>Escape line</b> (default): it's set so that when all but one player have escaped, every chip is gone (75 with five players starting on 60). Reach it after a hand and you pay it and walk out safe; anything over the line is shared among those still playing. The last player left, or anyone who runs out of chips, is caught.</li>
+      <li><b>Last one standing</b>: run out of chips and you're out. The last player with chips wins.</li>
+      <li>If time runs out on your move you fold (or hold fire when calling shots). With a hand limit, the game stops after that many hands: most chips wins, or in escape mode the shortest stack is caught.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
