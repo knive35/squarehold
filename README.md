@@ -19,6 +19,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Hedgerun | `games/hedgerun` | `/games/hedgerun/` |
 | Last Grain | `games/lastgrain` | `/games/lastgrain/` |
 | Veiled Peak | `games/veiledpeak` | `/games/veiledpeak/` |
+| Called Shot | `games/calledshot` | `/games/calledshot/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -288,3 +289,26 @@ Host options (with Quick / Standard / Long / Marathon presets):
 | Fake button | Off, or on with 3, 5 or unlimited bluffs each |
 | Bots | 0 to 5 |
 
+
+# Called Shot
+
+An original hold'em variant for 2 to 6 players with numbered cards and called shots. Bots can fill empty seats.
+
+- **Deck:** the numbers 1 to 10, four of each, no suits (so no flushes). Hands from best to worst: four of a kind, full house, straight, three of a kind, two pair, pair, high card.
+- **Each hand:** everyone antes and gets 2 private cards. Two shared cards go up, a betting round, two more shared cards, a second betting round. Your hand is the best five of your 2 + the 4 shared.
+- **Betting:** no checking (the opener bets at least 1 or folds). Nobody can put more into a hand than the smallest stack had at the start, so there are never side pots.
+- **Called shots:** before the showdown, each player still in may name one hand by type and top number (e.g. *Straight to 8*, *Two pair, 7s up*, *Full house, 3s full*) or hold fire. Any hand that matches a called shot counts for nothing. The best hand left wins; ties go to the hand's numbers, then the higher private card, then the other. If every hand is shot down, the pot is split.
+- **Escape line (default):** players x start / (players - 1), e.g. 75 with five players on 60. Reach it after a hand to pay it and escape; anything over is shared among those still in. The last player left, or anyone who goes broke, is caught.
+- **Bots:** three styles (careful, bold, sly). They estimate their odds by dealing out the unseen cards a few hundred times, bet by those odds and the pot, and call a shot on the rival hand that most often beats them.
+
+Host options (with Quick / Classic / Deep stacks presets):
+
+| Option | Choices |
+| --- | --- |
+| Starting chips | 24, 40, 60 or 100 |
+| How it ends | Escape line, or last one standing |
+| Ante | 1 chip, or rising (+1 every 5 hands) |
+| Called shots | Out loud in turn, or sealed until the showdown |
+| Time per move | 20, 30 or 60 seconds, or no limit (timeouts fold) |
+| Hand limit | None, 15 or 30 |
+| Bots | 0 to 5 |
