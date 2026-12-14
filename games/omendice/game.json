@@ -1,0 +1,10 @@
+{
+  "title": "Omen Dice",
+  "tagline": "Cast three. Foretell your fate.",
+  "description": "A three-dice game for 2 to 6. Everyone rolls nine bone dice and two veiled ones, then secretly foretells their round score with a moon card. Cast three dice at a time, rank the hands, and score double if your moon comes true. Bots, sealed or in-turn casts, and a New Moon jackpot.",
+  "players": "2 to 6",
+  "minutes": "15 to 30",
+  "tags": ["Dice", "Prediction", "Bluffing", "Bots"],
+  "color": "#2b2350",
+  "order": 17
+}
