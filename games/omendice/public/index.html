@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Omen Dice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Omen Dice</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Cast three. Foretell your fate.</h1>
+    <p class="muted">Everyone rolls nine bone dice and two veiled ones. Pick a moon card that foretells your round score, then cast three dice at a time against the table. Call it right and your score doubles; call the New Moon and score nothing at all for a jackpot. 2 to 6 players; bots can fill seats.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(up to 6; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div class="preview-row"><div id="preview" aria-hidden="true"></div><div id="castBox" class="cast"></div></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="quick">Quick</button><button data-preset="classic">Classic</button><button data-preset="sealed">Sealed</button><button data-preset="long">Long night</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Rounds
+            <select data-opt="rounds"><option value="3">3 rounds</option><option value="4">4 rounds</option><option value="6">6 rounds</option></select>
+          </label>
+          <label>Veiled dice each
+            <select data-opt="veiled"><option value="2">2 (ruby and sapphire)</option><option value="1">1 (ruby)</option><option value="0">None (all dice open)</option></select>
+          </label>
+          <label>Casting order
+            <select data-opt="order"><option value="leader">In turn, last cast's winner first</option><option value="sealed">Sealed, everyone at once</option></select>
+          </label>
+          <label>New Moon jackpot
+            <select data-opt="bonus"><option value="auto">Auto (20 / 30 / 40 by table size)</option><option value="40">40 points</option><option value="25">25 points</option><option value="0">No jackpot</option></select>
+          </label>
+          <label>Runs
+            <select data-opt="wrap"><option value="false">1-2-3 up to 4-5-6</option><option value="true">Also wrap round (5-6-1, 6-1-2)</option></select>
+          </label>
+          <label>Time per move
+            <select data-opt="turnSec"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="0">No limit</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="altar" class="altar"></div>
+        <div id="mine" class="mine"></div>
+        <div id="seats" class="seats"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3>Scores</h3><span id="ladderInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+    <div id="roundBox" class="roundbox hidden"></div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Your dice:</b> every round, each player rolls nine bone dice that everyone can see, plus a ruby and a sapphire veiled die that only you can see (the host can change how many veiled dice there are).</li>
+      <li><b>Foretell:</b> after the roll, everyone secretly picks a moon card for the points they'll score this round: <b>New Moon</b> (none at all), <b>Crescent</b> (more than 0, under 7), <b>Half Moon</b> (7 to 10) or <b>Full Moon</b> (over 10).</li>
+      <li><b>Three casts:</b> in each cast, every player plays three of their own unused dice. After three casts, two dice are left over and don't count. A veiled die shows only as a glowing eye until everyone has cast.</li>
+      <li><b>Hands,</b> best first: <b>Triple</b> (three the same), <b>Run</b> (three in a row, like 3-4-5; 6 and 1 aren't next to each other unless the host turned on wrap-round runs, which then rank below 1-2-3), <b>Pair</b>, then <b>Single</b>. Equal hands compare the numbers: the triple or the run's top die, then the pair, then the odd die; singles go highest die first. Identical hands tie.</li>
+      <li><b>Points per cast:</b> with 4 players, 1st to 4th score 6, 3, 1 and 0. (2 players: 6, 0. 3 players: 6, 3, 0. 5 players: 6, 3, 2, 1, 0. 6 players: 6, 4, 3, 2, 1, 0.) Tied players share the points of the places they cover, rounded down to a half point.</li>
+      <li><b>Casting order:</b> in turn, the best hand of the last cast goes first, then the rest in that cast's order (ties go to the higher game total). Later players see what's been cast before they choose. In sealed mode, everyone picks at once.</li>
+      <li><b>End of round:</b> moon cards are revealed. Call it right and your round points <b>double</b>. Call the New Moon right and you win the <b>jackpot</b> instead (40 points by default with 4 or more players). Call it wrong and you just keep your points.</li>
+      <li>After the last round, the highest total wins. If time runs out on a move, the game plays a sensible move for you.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -20,6 +20,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Last Grain | `games/lastgrain` | `/games/lastgrain/` |
 | Veiled Peak | `games/veiledpeak` | `/games/veiledpeak/` |
 | Called Shot | `games/calledshot` | `/games/calledshot/` |
+| Omen Dice | `games/omendice` | `/games/omendice/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -311,4 +312,29 @@ Host options (with Quick / Classic / Deep stacks presets):
 | Called shots | Out loud in turn, or sealed until the showdown |
 | Time per move | 20, 30 or 60 seconds, or no limit (timeouts fold) |
 | Hand limit | None, 15 or 30 |
+| Bots | 0 to 5 |
+
+
+# Omen Dice
+
+An original three-dice game for 2 to 6 players: cast three dice at a time, and foretell your own round score. Bots can fill empty seats.
+
+- **Dice:** each round every player rolls 9 bone dice that everyone sees, plus a ruby and a sapphire veiled die only they can see.
+- **Moon cards:** after the roll, each player secretly foretells their round score: New Moon (0), Crescent (above 0, under 7), Half Moon (7 to 10) or Full Moon (over 10).
+- **Three casts a round:** each player plays three unused dice. Best first: Triple, Run (no 6-1 wrap unless turned on; wrap runs rank lowest), Pair, Single. Equal hands compare the numbers; identical hands tie. Two dice are left over.
+- **Points per cast** by place: 2 players 6/0, 3 players 6/3/0, 4 players 6/3/1/0, 5 players 6/3/2/1/0, 6 players 6/4/3/2/1/0. Ties share the places' points, rounded down to a half.
+- **Order:** in turn, the last cast's best hand goes first (ties: higher total), so later players see earlier casts; veiled dice show as an eye until the cast resolves. Or sealed, everyone at once.
+- **End of round:** a right moon doubles the round's points; a right New Moon pays the jackpot instead. Highest total after the last round wins.
+- **Bots** enumerate every way to split their dice into three casts, model rivals as a mix of strong and dump-low casts, use the casts already on the table, and pick the moon and cast worth the most.
+
+Host options (with Quick / Classic / Sealed / Long night presets):
+
+| Option | Choices |
+| --- | --- |
+| Rounds | 3, 4 or 6 |
+| Veiled dice each | 2, 1 or none |
+| Casting order | In turn (winner first) or sealed |
+| New Moon jackpot | Auto (20 / 30 / 40 by table size), 40, 25 or none |
+| Runs | Straight only, or also 5-6-1 and 6-1-2 |
+| Time per move | 30, 60 or 90 seconds, or no limit (timeouts play a bot move) |
 | Bots | 0 to 5 |
