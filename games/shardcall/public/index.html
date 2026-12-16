@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Shardcall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Shardcall</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Call the colours. Doubt the liar.</h1>
+    <p class="muted">Everyone holds a few coloured glass shards and sees only their own. Prism shards count as every colour. Claim how many of one colour are out across all hands and stake coins on it. The next player trusts you and claims higher, or doubts you and the shards are shown. Run out of coins and you're out. 2 to 8 players; bots can fill seats.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(up to 8; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div id="preview" class="preview" aria-hidden="true"></div>
+        <div id="castBox" class="cast"></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="quick">Quick</button><button data-preset="classic">Classic</button><button data-preset="survival">Survival</button><button data-preset="wild">Wild prisms</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Starting coins
+            <select data-opt="coins"><option value="5">5 coins</option><option value="8">8 coins</option><option value="12">12 coins</option></select>
+          </label>
+          <label>Lenses (shards in hand)
+            <select data-opt="lenses"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+          </label>
+          <label>Prism shards in the deck
+            <select data-opt="prism"><option value="5">5 (rare)</option><option value="10">10 (one per colour's ten)</option><option value="15">15 (wild)</option></select>
+          </label>
+          <label>Game ends when
+            <select data-opt="finish"><option value="auto">Auto (final 3 / 2 / 1 by table size)</option><option value="1">One player is left</option><option value="2">Two players are left</option><option value="3">Three players are left</option></select>
+          </label>
+          <label>Round limit
+            <select data-opt="limit"><option value="12">12 rounds</option><option value="20">20 rounds</option><option value="30">30 rounds</option><option value="0">No limit</option></select>
+          </label>
+          <label>Toll
+            <select data-opt="toll"><option value="true">From round 10, a coin every 5 rounds</option><option value="false">No toll</option></select>
+          </label>
+          <label>Buying lenses
+            <select data-opt="buy"><option value="true">1 coin buys back a lens</option><option value="false">Off</option></select>
+          </label>
+          <label>Time per move
+            <select data-opt="turnSec"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="0">No limit</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option><option value="6">Add 6 bots</option><option value="7">Add 7 bots</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="table" class="table"></div>
+        <div id="mine" class="mine"></div>
+        <div id="seats" class="seats"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3>Purses</h3><span id="roundInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div id="standing" class="standing"></div>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>The shards:</b> ten each of <b>Ember</b>, <b>Amber</b>, <b>Moss</b>, <b>Tide</b> and <b>Dusk</b>, plus <b>Prism</b> shards (10 by default). A Prism counts as <b>every</b> colour, but you can't claim Prism on its own.</li>
+      <li><b>Your purse:</b> coins, and lenses. Every round you're dealt one shard per lens, face down to everyone else. You always keep your last lens.</li>
+      <li><b>Claim:</b> the opener claims "at least <i>N</i> of one colour are out, across every hand" and stakes at least one coin or lens on it.</li>
+      <li><b>Trust or doubt:</b> the next player either <b>Trusts</b> it (the stake goes back to its owner and they must make a <b>higher</b> claim, any colour, with their own stake) or <b>Doubts</b> it.</li>
+      <li><b>The duel:</b> a doubter puts in at least the claim's stake. More is a raise. Then the two take turns to <b>call</b>, <b>raise</b> or <b>fold</b> until the stakes match. You can't raise past what the other side could match.</li>
+      <li><b>Showdown:</b> every hand is shown. If the colour (with Prisms) reaches the claim, the claimer wins; otherwise the doubter does. A fold shows nothing and the folder loses what they put in.</li>
+      <li><b>The pot:</b> the winner gets their own stake back and takes the loser's. Lenses won turn into coins; lenses lost are gone, so the loser holds fewer shards from now on.</li>
+      <li><b>Next round:</b> the loser opens. Between turns you can pay 1 coin to buy back a lens, up to your starting number (host option). With the toll on, from round 10 everyone pays a coin every 5 rounds.</li>
+      <li><b>Out and the end:</b> at 0 coins you're out. The game ends when only a few players are left (host option) or at the round limit. The highest coins + lenses wins.</li>
+      <li>If your time runs out, the game makes a sensible move for you.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

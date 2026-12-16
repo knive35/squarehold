@@ -22,6 +22,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Called Shot | `games/calledshot` | `/games/calledshot/` |
 | Omen Dice | `games/omendice` | `/games/omendice/` |
 | Drystone | `games/drystone` | `/games/drystone/` |
+| Shardcall | `games/shardcall` | `/games/shardcall/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -339,3 +340,31 @@ Host options (with Quick / Classic / Sealed / Long night presets):
 | Runs | Straight only, or also 5-6-1 and 6-1-2 |
 | Time per move | 30, 60 or 90 seconds, or no limit (timeouts play a bot move) |
 | Bots | 0 to 5 |
+
+
+# Shardcall
+
+An original bluffing bet for 2 to 8 players about coloured glass shards. Bots can fill empty seats.
+
+- **Shards:** 10 each of Ember, Amber, Moss, Tide and Dusk, plus Prism shards (5, 10 or 15) that count as every colour. Prism can't be claimed on its own.
+- **Purse:** coins and lenses. Each round you're dealt one shard per lens and see only your own. Your last lens can't be staked.
+- **Claim:** the opener claims "at least N of a colour across all hands" and stakes coins and/or lenses (at least one).
+- **Trust or doubt:** the next player Trusts (the stake goes back; they make a higher claim in any colour with their own stake) or Doubts (puts in at least the claim's stake; more is a raise). Claimer and doubter then call, raise or fold until stakes match. Raises are capped at what the other side could match; a short stack can call all in and the extra goes back.
+- **Showdown:** all hands are shown; the claim holds if the colour plus Prisms reaches N. A fold shows nothing. The winner takes the loser's stake; lenses won become coins, lenses lost shrink the loser's hand.
+- **Flow:** the loser opens the next round. 1 coin buys back a lens up to the starting count. Toll (option): from round 10, every 5 rounds everyone pays a coin. 0 coins and you're out.
+- **End:** when only a few players are left (auto: 3 at 6+ players, 2 at 4-5, else 1) or at the round limit. Highest coins + lenses wins.
+- **Bots** estimate each colour's count from their own hand and the unseen deck, read other players' claims as a hint, trust and claim higher when a likely claim exists, doubt when the standing claim looks worse, and call, raise or fold by the pot odds.
+
+Host options (with Quick / Classic / Survival / Wild prisms presets):
+
+| Option | Choices |
+| --- | --- |
+| Starting coins | 5, 8 or 12 |
+| Lenses (shards in hand) | 3 to 6 |
+| Prism shards | 5, 10 or 15 |
+| Game ends when | Auto, or 1 / 2 / 3 players are left |
+| Round limit | 12, 20, 30 or none |
+| Toll | On or off |
+| Buying lenses | On or off |
+| Time per move | 30, 60 or 90 seconds, or no limit (timeouts play a bot move) |
+| Bots | 0 to 7 |
