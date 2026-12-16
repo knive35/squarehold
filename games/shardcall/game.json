@@ -1,0 +1,10 @@
+{
+  "title": "Shardcall",
+  "tagline": "Call the colours. Doubt the liar.",
+  "description": "A bluffing bet for 2 to 8. Everyone holds coloured glass shards; prism shards count as every colour. Claim how many of a colour are out across all hands and stake coins and lenses. The next player trusts and claims higher, or doubts: then raise, call or fold until the shards are shown. Bots, tolls, presets.",
+  "players": "2 to 8",
+  "minutes": "15 to 40",
+  "tags": ["Cards", "Bluffing", "Betting", "Bots"],
+  "color": "#1d3a44",
+  "order": 19
+}
