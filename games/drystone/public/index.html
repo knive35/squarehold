@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Drystone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Drystone</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Walk the field. Wall your pasture.</h1>
+    <p class="muted">Each turn, move one shepherd up to two squares, then build a stone wall beside it. Close off an area that holds only your shepherds and it's your pasture. When no area is shared any more, the most land wins. 2 to 4 players; bots can fill seats.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(up to 4; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div class="preview-row"><div id="preview" aria-hidden="true"></div><div id="setupBox" class="cast"></div></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="classic">Classic</button><button data-preset="quick">Quick</button><button data-preset="draft">Open draft</button><button data-preset="grand">Grand field</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Field
+            <select data-opt="board"><option value="auto">Auto (7×7, or 9×9 for 4)</option><option value="6">6×6 small</option><option value="7">7×7</option><option value="9">9×9 large</option></select>
+          </label>
+          <label>Shepherds each
+            <select data-opt="pieces"><option value="auto">Auto (4 / 2 / 3 for 2 / 3 / 4 players)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+          </label>
+          <label>Opening
+            <select data-opt="opening"><option value="spots">Half start on set spots, place the rest</option><option value="draft">Place them all yourselves</option></select>
+          </label>
+          <label>Wall breaks
+            <select data-opt="breaks"><option value="auto">Auto (one each with 3 or more)</option><option value="on">One each</option><option value="off">None</option></select>
+          </label>
+          <label>Time per turn
+            <select data-opt="turnSec"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="0">No limit</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="boardWrap" class="board-wrap"><div id="board" class="board"></div></div>
+        <div id="actionBar" class="actionbar"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3>Land</h3><span id="fieldInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <p id="overWhy" class="muted small"></p>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>The field</b> is a square grid (7×7 by default). Its outer edge already counts as a wall.</li>
+      <li><b>Setup:</b> each player has a few shepherds. With the default opening, half of them start on set spots and players take turns placing the rest on any empty square, in snake order (1-2-2-1). You can also place them all yourselves.</li>
+      <li><b>Your turn:</b> move one of your shepherds <b>0, 1 or 2 squares</b> up, down, left or right. A 2-square move may turn one corner. Shepherds can't pass through walls or other shepherds. Then you <b>must build one wall</b> on any open side of the square that shepherd now stands on.</li>
+      <li><b>Pastures:</b> an area closed off by walls that holds only your shepherds is your pasture, and every square in it counts for you. An empty closed area belongs to nobody. Shepherds safe in their own pasture can't move any more; you play with the ones still sharing an area with a rival.</li>
+      <li><b>Wall breaks</b> (on with 3 or more players, or if the host turns them on): once per game, before your move, you can knock down one wall right next to the shepherd you're moving.</li>
+      <li>If none of your shepherds can move and build, your turn is skipped.</li>
+      <li><b>The end:</b> the game ends the moment no area holds shepherds of two players. Most squares wins; a tie goes to the larger single pasture. If nobody can move but some shepherds still share an area, each of those keeps only the square it stands on.</li>
+      <li>If time runs out on your turn, the game plays a sensible move for you.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

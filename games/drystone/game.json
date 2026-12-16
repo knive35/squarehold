@@ -1,0 +1,10 @@
+{
+  "title": "Drystone",
+  "tagline": "Walk the field. Wall your pasture.",
+  "description": "A territory game for 2 to 4. Move a shepherd up to two squares, then build a stone wall beside it. Fence off an area that holds only your shepherds and it's your pasture. When nobody shares an area, the most land wins. Fixed or drafted openings, wall breaks, three field sizes and bots.",
+  "players": "2 to 4",
+  "minutes": "10 to 25",
+  "tags": ["Territory", "Abstract", "Walls", "Bots"],
+  "color": "#2f4a2c",
+  "order": 18
+}
