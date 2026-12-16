@@ -21,6 +21,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Veiled Peak | `games/veiledpeak` | `/games/veiledpeak/` |
 | Called Shot | `games/calledshot` | `/games/calledshot/` |
 | Omen Dice | `games/omendice` | `/games/omendice/` |
+| Drystone | `games/drystone` | `/games/drystone/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
