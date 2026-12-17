@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Sumstone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Sumstone</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Three stones. One number.</h1>
+    <p class="muted">Ten carved stones sit in a stepped pyramid, each with a sign and a number. Every round names a target. Buzz first, pick three stones in order, and make the target with a set nobody has found yet. A wrong answer costs a point. 1 to 6 players; bots can fill seats, so you can practise alone.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(up to 6; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div id="preview" class="preview" aria-hidden="true"></div>
+        <div id="castBox" class="cast"></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="duel">Duel</button><button data-preset="quick">Quick</button><button data-preset="scholar">Scholar</button><button data-preset="kin">Kin stones</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Rounds
+            <select data-opt="rounds"><option value="5">5 rounds</option><option value="8">8 rounds</option><option value="10">10 rounds</option><option value="12">12 rounds</option></select>
+          </label>
+          <label>Time per round
+            <select data-opt="roundSec"><option value="60">1 minute</option><option value="90">1½ minutes</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select>
+          </label>
+          <label>Time to answer after a buzz
+            <select data-opt="answerSec"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select>
+          </label>
+          <label>Signs on the stones
+            <select data-opt="ops"><option value="all">+ − × ÷</option><option value="nodiv">+ − × (no division)</option></select>
+          </label>
+          <label>Working out
+            <select data-opt="order"><option value="rules">× and ÷ first (school rules)</option><option value="left">Strictly left to right</option></select>
+          </label>
+          <label>Sets per target
+            <select data-opt="answers"><option value="few">Few (1 to 2)</option><option value="some">Some (3 to 5)</option><option value="many">Many (6 to 12)</option></select>
+          </label>
+          <label>Sets left
+            <select data-opt="clue"><option value="hidden">Hidden, with the Seal call</option><option value="count">Shown, round ends when all found</option></select>
+          </label>
+          <label>Kin stones
+            <select data-opt="kin"><option value="false">Off</option><option value="true">On: a set is all one kin or all different</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option></select>
+          </label>
+          <label>Bot skill
+            <select data-opt="skill"><option value="novice">Novice</option><option value="sharp">Sharp</option><option value="genius">Genius</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="event" class="event hidden"></div>
+        <div class="temple">
+          <div id="plaque" class="plaque"></div>
+          <div id="pyramid" class="pyramid"></div>
+        </div>
+        <div id="tray" class="tray"></div>
+        <div id="foundBox" class="found"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3>Scores</h3><span id="roundInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div id="standing" class="standing"></div>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>The pyramid:</b> ten stones, A at the top to J at the bottom. Each shows a sign and a number, like <b>×7</b> or <b>÷3</b>. Each round you get a new pyramid and a <b>target</b>.</li>
+      <li><b>A set:</b> three different stones in an order you choose. The first stone gives only its number; the second and third bring their sign. B, A, H with A = ×4, B = +5, H = −9 reads <b>5 × 4 − 9 = 11</b>.</li>
+      <li><b>Working out:</b> × and ÷ go before + and − (or strictly left to right, if the host picks that). Fractions in the middle are fine as long as the answer is a whole number.</li>
+      <li><b>Buzz:</b> tap your three stones, then press <b>Buzz</b>; that answers at once. You can also buzz first and then pick, before the answer clock runs out. The round clock stops while someone answers.</li>
+      <li><b>Points:</b> a new set that makes the target is <b>+1</b>. A wrong sum, a set already found (in any order), or running out of time is <b>−1</b>.</li>
+      <li><b>Seal:</b> when the number of sets left is hidden, buzz <b>Seal</b> to say every set has been found. Right: <b>+2</b> and the round ends. Wrong: <b>−1</b> and you sit out the rest of the round.</li>
+      <li><b>Kin stones</b> (host option): stones are Sun, Moon or Earth. A set only counts if its three stones are all one kin or all different kins.</li>
+      <li>After each round every set is shown. The most points after the last round wins.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
