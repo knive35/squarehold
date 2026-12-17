@@ -1,0 +1,10 @@
+{
+  "title": "Sumstone",
+  "tagline": "Three stones. One number.",
+  "description": "A buzzer maths race for 1 to 6. Ten carved stones in a stepped pyramid each show a sign and a number. Every round names a target: buzz, pick three stones in order and make it with a set nobody has found yet. Wrong costs a point. Seal call, kin stones, presets and bots for solo practice.",
+  "players": "1 to 6",
+  "minutes": "8 to 20",
+  "tags": ["Maths", "Buzzer", "Speed", "Bots"],
+  "color": "#4a2448",
+  "order": 20
+}
