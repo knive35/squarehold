@@ -1,0 +1,10 @@
+{
+  "title": "Fang & Flock",
+  "tagline": "Four tigers. Twenty goats. Hem them in or hunt them down.",
+  "description": "A lopsided duel on a grid of lines. The goats drop in one by one and try to box every tiger in; the tigers jump goats to take them, and five takes wins. Sides swap each game. Three boards, a bot with three levels, and danger hints.",
+  "players": "2",
+  "minutes": "10 to 25",
+  "tags": ["Strategy", "Classic", "Asymmetric", "Bots"],
+  "color": "#b4561c",
+  "order": 21
+}

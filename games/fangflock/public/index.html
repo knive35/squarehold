@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Fang &amp; Flock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Fang &amp; Flock</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Hem in the tigers, or hunt the herd.</h1>
+    <p class="muted">One player has four tigers, the other has twenty goats that arrive one at a time. Tigers jump goats to take them; five takes wins. Goats win by boxing in every tiger so none can move. Sides swap each game. Play a friend or the bot.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with your opponent:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(2 play; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div class="preview-row"><div id="preview" aria-hidden="true"></div><div id="setupBox" class="cast"></div></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="classic">Classic</button><button data-preset="blitz">Blitz</button><button data-preset="hill">Hill duel</button><button data-preset="long">Long hunt</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Board
+            <select data-opt="board"><option value="square">Courtyard 5×5 · 4 tigers, 20 goats</option><option value="hill">Hill · 3 tigers, 13 goats</option><option value="wide">Grassland 7×7 · 4 tigers, 40 goats</option></select>
+          </label>
+          <label>Tigers win at
+            <select data-opt="win"><option value="auto">Board default</option><option value="3">3 goats taken</option><option value="4">4 goats taken</option><option value="5">5 goats taken</option><option value="6">6 goats taken</option><option value="7">7 goats taken</option><option value="8">8 goats taken</option><option value="10">10 goats taken</option></select>
+          </label>
+          <label>Match
+            <select data-opt="games"><option value="1">1 game</option><option value="2">2 games, swap sides</option><option value="4">4 games, swap sides</option></select>
+          </label>
+          <label>Tigers in game 1
+            <select data-opt="first"><option value="random">Random</option><option value="host">Host</option><option value="guest">Opponent</option></select>
+          </label>
+          <label>Opponent
+            <select data-opt="opponent"><option value="human">A friend</option><option value="easy">Bot: easy</option><option value="normal">Bot: normal</option><option value="hard">Bot: hard</option></select>
+          </label>
+          <label>Time per move
+            <select data-opt="turnSec"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="0">No limit</option></select>
+          </label>
+          <label>Danger hints
+            <select data-opt="hints"><option value="true">Show goats in danger</option><option value="false">Off</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="boardWrap" class="board-wrap"><div id="board" class="board"></div></div>
+        <div id="actionBar" class="actionbar"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3>Match</h3><span id="matchInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div class="card"><h3>Herd</h3><div id="herd"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <p id="overWhy" class="muted small"></p>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next match…</p>
+        </div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <div class="row between"><button id="leaveBtn2" class="link">Leave room</button><button id="resignBtn" class="link hidden">Resign this game</button></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>The board</b> is a web of points joined by lines. Pieces only ever travel along the lines.</li>
+      <li><b>Setup:</b> the tigers start on their marked points (the four corners of the Courtyard). The goats start off the board, in the pen. Goats always move first.</li>
+      <li><b>Goats, part 1:</b> while any goats are left in the pen, each goat turn is spent placing one on any empty point. Goats on the board can't move yet.</li>
+      <li><b>Goats, part 2:</b> once the pen is empty, a goat turn moves one goat one step along a line to the next empty point.</li>
+      <li><b>Tigers:</b> each turn, move one tiger one step along a line, or <b>jump</b> a goat that is right next to it on a line, landing on the empty point just beyond it on the same line. The jumped goat is taken. One jump per turn, and tigers never jump each other.</li>
+      <li><b>Tigers win</b> by taking enough goats: 5 on the Courtyard (the host can change it).</li>
+      <li><b>Goats win</b> when it is the tigers' turn and no tiger can move or jump.</li>
+      <li><b>Draws:</b> the same position three times, or 100 moves in a row with no capture once all goats are on the board.</li>
+      <li><b>Matches</b> swap sides every game. A win is 1 point and a draw is half. If points are level, whoever took more goats as the tigers wins the match.</li>
+      <li><b>Boards:</b> Courtyard 5×5 (4 tigers, 20 goats, 5 to win), Hill (3 tigers, 13 goats, 4 to win), Grassland 7×7 (4 tigers, 40 goats, 10 to win).</li>
+      <li>With danger hints on, goats a tiger could take next move glow red, and hemmed-in tigers show a lock.</li>
+      <li>If your time runs out, a quick move is made for you.</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
