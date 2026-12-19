@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Glimpse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Glimpse</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Sixteen cards. One look.</h1>
+    <p class="muted">Sixteen cards lie face up for twenty seconds, then turn over. Three shared cards are dealt. Pick two face-down cards from memory and make the best poker hand at the table. 2 to 8 players; bots can fill seats, so you can practise alone.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(up to 8; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div id="preview" class="preview" aria-hidden="true"></div>
+        <div id="castBox" class="cast"></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="classic">Classic table</button><button data-preset="quick">Quick</button><button data-preset="ladder">Ladder</button><button data-preset="sharp">Sharp eyes</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Format
+            <select data-opt="mode"><option value="table">Table (everyone, every deal)</option><option value="ladder">Ladder (duels)</option></select>
+          </label>
+          <label data-for="table">Deals to win
+            <select data-opt="target"><option value="3">First to 3</option><option value="5">First to 5</option><option value="7">First to 7</option></select>
+          </label>
+          <label data-for="ladder">Starting ladder
+            <select data-opt="seed"><option value="deal">Seeding deal</option><option value="random">Drawn by lot</option></select>
+          </label>
+          <label>Cards on the board
+            <select data-opt="cards"><option value="12">12 cards (4 × 3)</option><option value="16">16 cards (4 × 4)</option><option value="20">20 cards (5 × 4)</option></select>
+          </label>
+          <label>Time to memorise
+            <select data-opt="glimpseSec"><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select>
+          </label>
+          <label>Time to pick
+            <select data-opt="pickSec"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select>
+          </label>
+          <label>Shared cards
+            <select data-opt="river"><option value="after">After the board turns over</option><option value="before">Shown while you look</option></select>
+          </label>
+          <label>Peeks per game
+            <select data-opt="peeks"><option value="0">None</option><option value="1">1 peek</option><option value="2">2 peeks</option></select>
+          </label>
+          <label data-for="table">Tied best hands
+            <select data-opt="ties"><option value="none">Nobody scores</option><option value="split">Everyone tied scores</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option><option value="6">Add 6 bots</option><option value="7">Add 7 bots</option></select>
+          </label>
+          <label>Bot memory
+            <select data-opt="skill"><option value="easy">Hazy</option><option value="normal">Steady</option><option value="sharp">Sharp</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner"></div>
+        <div id="duelBar" class="duelbar hidden"></div>
+        <div class="felt">
+          <div class="river-wrap"><span class="lbl">Shared cards</span><div id="river" class="river"></div></div>
+          <div id="board" class="board"></div>
+        </div>
+        <div id="tray" class="tray"></div>
+        <div id="results" class="results hidden"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="row between"><h3 id="scoreHead">Scores</h3><span id="roundInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div id="standing" class="standing"></div>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Look:</b> a board of 16 cards (12 or 20 if the host picks) lies face up for a few seconds. Memorise what you can. Press <b>Got it</b> to say you're done; when everyone has, the cards turn over early.</li>
+      <li><b>Shared cards:</b> three cards everyone uses are dealt face up after the board turns over (or shown during the look, if the host picks that).</li>
+      <li><b>Pick:</b> choose two face-down cards by their place on the board (A1, C3 …) and lock them in. Others only see that you've locked, not what. Several players may pick the same card.</li>
+      <li><b>Hand:</b> your hand is the three shared cards plus your two. Best poker hand wins: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card. Aces are high, and A-2-3-4-5 is a straight. Equal hands go to the higher cards, then kickers; suits never count.</li>
+      <li><b>Time:</b> if the pick clock runs out, two chosen cards count even if you didn't lock them. Fewer than two and you have no hand.</li>
+      <li><b>Peeks</b> (host option): once the cards are down, a peek lets you turn one card over for yourself only. Peeks last the whole game, not each deal.</li>
+      <li><b>Table format:</b> everyone plays every deal. The single best hand wins the deal; a tie scores nothing (or scores for everyone tied, if the host picks that). First to the target, alone in the lead, wins.</li>
+      <li><b>Ladder format</b> (3+ players): players are ranked, by a seeding deal or by lot. The bottom two duel, one deal each. The winner climbs, duelling the player above, until they lose or reach the top. A drawn duel is replayed; drawn three times, the higher rung holds. When a climb ends, the new bottom two duel; if it's the same two as before, the ladder settles. The bottom player falls (the bottom two with six or more).</li>
+    </ul>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

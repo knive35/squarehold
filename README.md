@@ -25,6 +25,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Shardcall | `games/shardcall` | `/games/shardcall/` |
 | Sumstone | `games/sumstone` | `/games/sumstone/` |
 | Fang & Flock | `games/fangflock` | `/games/fangflock/` |
+| Glimpse | `games/glimpse` | `/games/glimpse/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
