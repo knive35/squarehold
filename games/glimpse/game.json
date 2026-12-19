@@ -1,0 +1,10 @@
+{
+  "title": "Glimpse",
+  "tagline": "Sixteen cards. One look.",
+  "description": "A memory poker game for 2 to 8. Sixteen cards lie face up for twenty seconds, then turn over. Three shared cards are dealt; pick two face-down cards from memory and make the best hand. Table or ladder duels, peeks, board sizes, presets and bots for solo practice.",
+  "players": "2 to 8",
+  "minutes": "8 to 20",
+  "tags": ["Cards", "Memory", "Poker", "Bots"],
+  "color": "#2b2a6b",
+  "order": 22
+}
