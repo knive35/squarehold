@@ -1,0 +1,10 @@
+{
+  "title": "Vaultword",
+  "tagline": "26 cards. Four letters. Buzz first.",
+  "description": "A code-cracking race for 1 to 8. Twenty-six cards each carry a letter, a number, a shape and a colour. Only four of them fit every clue: find them, buzz in and enter the code before your time runs out. Escape or points race, three clue levels, bots and solo practice.",
+  "players": "1 to 8",
+  "minutes": "8 to 20",
+  "tags": ["Logic", "Deduction", "Race", "Bots"],
+  "color": "#3b4f60",
+  "order": 23
+}
