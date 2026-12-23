@@ -26,6 +26,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Sumstone | `games/sumstone` | `/games/sumstone/` |
 | Fang & Flock | `games/fangflock` | `/games/fangflock/` |
 | Glimpse | `games/glimpse` | `/games/glimpse/` |
+| Vaultword | `games/vaultword` | `/games/vaultword/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -371,3 +372,27 @@ Host options (with Quick / Classic / Survival / Wild prisms presets):
 | Buying lenses | On or off |
 | Time per move | 30, 60 or 90 seconds, or no limit (timeouts play a bot move) |
 | Bots | 0 to 7 |
+
+# Vaultword
+
+An original code-cracking race for 1 to 8 players. Bots can fill empty seats.
+
+- **Vault:** 26 cards, A to Z. Each has its own number, one of four shapes and one of four colours. Exactly four cards fit every clue; their letters in alphabetical order are the code.
+- **Clues:** sums, differences and products, how many colours and shapes, and which colour or shape is most or least common. The generator (`public/logic.js`) checks all 14,950 sets of four, so every vault has one answer.
+- **Buzz:** the first to buzz has 10 seconds to enter the code while the vault clock stops. A wrong code, or no code, shuts them out until the next vault.
+- **Escape** (3+ players): whoever cracks a code is out safely and the rest get a new vault. The last one left is trapped. Three unopened vaults in a row trap everyone still inside.
+- **Points race:** a point per code, first to the target. Starting alone gives a solo practice run.
+- **Bots** take a random time by skill and sometimes answer with a set that misses one clue.
+
+Host options (with Escape / Points race / Warm-up / Mastermind presets):
+
+| Option | Choices |
+| --- | --- |
+| Format | Escape or points race |
+| Codes to win (race) | 3, 5 or 7 |
+| Clues | Direct, Classic or Cryptic |
+| Numbers | 1 to 26 or 1 to 40 |
+| Time per vault | 2, 3 or 5 minutes, or no limit |
+| Time to answer | 10, 15 or 20 seconds |
+| Wrong code (race) | Shut out, or shut out and lose a point |
+| Bots | 0 to 7, slow / steady / quick |
