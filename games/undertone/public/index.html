@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undertone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="/" title="All games" aria-label="All games">←</a><div class="brand"><span id="logo" class="logo"></span>Undertone</div></div>
+  <div class="row">
+    <div id="roomTag" class="pill hidden"></div>
+    <button id="rulesBtn" class="pill">Rules</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen card narrow">
+    <div id="heroArt" class="hero" aria-hidden="true"></div>
+    <h1>Say it without saying it.</h1>
+    <p class="muted">One player hides a word and sends other words as signals. Everyone sees how close in meaning each signal is. Can you work out the word before the sender cashes in? 2 to 8 players; bots can fill seats.</p>
+    <label>Your name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off"></label>
+    <button id="createBtn" class="primary">Create a room</button>
+    <div class="or">or join a friend</div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" class="code" aria-label="Room code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen card wide hidden">
+    <div class="lobby-grid">
+      <div class="col">
+        <h2>Room <span id="lobbyCode" class="code-big"></span></h2>
+        <p class="muted">Share this link with friends:</p>
+        <div class="row"><input id="shareLink" readonly aria-label="Room link"><button id="copyBtn">Copy</button></div>
+        <h3>Players <span class="muted small">(2 to 8; others watch)</span></h3>
+        <ul id="lobbyPeople" class="people"></ul>
+        <button id="startBtn" class="primary">Start</button>
+        <p id="waitHost" class="muted hidden">Waiting for the host to start…</p>
+        <button id="leaveBtn" class="link">Leave room</button>
+      </div>
+      <div class="col">
+        <h3>Game setup</h3>
+        <div id="preview" class="set preview" aria-hidden="true"></div>
+        <div id="castBox" class="cast"></div>
+        <div id="presets" class="row wrap presets">
+          <button data-preset="classic">Classic</button><button data-preset="quick">Quick</button><button data-preset="full">Full broadcast</button><button data-preset="own">Your own words</button>
+        </div>
+        <div id="hostSettings" class="settings">
+          <label>Hidden words
+            <select data-opt="deal"><option value="everyday">Everyday things</option><option value="mixed">Mixed</option><option value="tricky">Ideas and double meanings</option><option value="own">Players choose their own</option></select>
+          </label>
+          <label>Rounds
+            <select data-opt="rounds"><option value="1">1 round</option><option value="2">2 rounds</option><option value="3">3 rounds</option></select>
+          </label>
+          <label>Signals per stage
+            <select data-opt="signals"><option value="3">Up to 3</option><option value="5">Up to 5</option><option value="10">Up to 10</option></select>
+          </label>
+          <label>Clear signal at
+            <select data-opt="clear"><option value="90">90% (easier)</option><option value="95">95%</option><option value="98">98% (harder)</option></select>
+          </label>
+          <label>If no signal is clear
+            <select data-opt="fallback"><option value="closest">Closest word is given away</option><option value="none">Nothing extra is shown</option></select>
+          </label>
+          <label>Extra guesses
+            <select data-opt="spares"><option value="0">None</option><option value="1">1 per player</option><option value="2">2 per player</option><option value="3">3 per player</option></select>
+          </label>
+          <label>Time to pick and test
+            <select data-opt="prepSec"><option value="45">45 seconds</option><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select>
+          </label>
+          <label>Time to send
+            <select data-opt="sendSec"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option></select>
+          </label>
+          <label>Time to guess
+            <select data-opt="guessSec"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select>
+          </label>
+          <label>Last round
+            <select data-opt="finale"><option value="double">Counts double</option><option value="same">Same as the others</option></select>
+          </label>
+          <label>Wrong guesses
+            <select data-opt="missed"><option value="hide">Just wrong</option><option value="show">Show how close they were</option></select>
+          </label>
+          <label>Bots
+            <select data-opt="bots"><option value="0">No bots</option><option value="1">Add 1 bot</option><option value="2">Add 2 bots</option><option value="3">Add 3 bots</option><option value="4">Add 4 bots</option><option value="5">Add 5 bots</option><option value="6">Add 6 bots</option><option value="7">Add 7 bots</option></select>
+          </label>
+          <label>Bot skill
+            <select data-opt="skill"><option value="easy">Easy</option><option value="normal">Normal</option><option value="sharp">Sharp</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game">
+      <div class="stage-col">
+        <div id="banner" class="banner" role="status"></div>
+
+        <div id="prep" class="card hidden">
+          <h3 id="prepHead"></h3>
+          <p id="prepText" class="muted"></p>
+          <div id="hand" class="hand"></div>
+          <form id="ownForm" class="row hidden"><input id="ownInput" maxlength="24" autocomplete="off" autocapitalize="off" placeholder="Your hidden word" aria-label="Your hidden word"><button>Set word</button></form>
+          <div id="tester">
+            <h4>Tester <span class="muted small">Only you see this</span></h4>
+            <form id="testForm" class="row"><input id="testInput" maxlength="24" autocomplete="off" autocapitalize="off" aria-label="Word to test"><button>Test</button></form>
+            <div id="tests" class="tests"></div>
+          </div>
+          <button id="readyBtn" class="primary">I'm ready</button>
+        </div>
+
+        <div id="table">
+          <div class="set">
+            <div class="set-side">
+              <div id="plate" class="plate"></div>
+              <div id="stages" class="stages"></div>
+            </div>
+            <div id="dial" class="dial"></div>
+          </div>
+          <div id="results" class="results hidden"></div>
+          <div id="tray" class="tray">
+            <p id="trayText"></p>
+            <form id="wordForm" class="row"><input id="wordInput" maxlength="24" autocomplete="off" autocapitalize="off"><input id="spareInput" class="hidden" maxlength="24" autocomplete="off" autocapitalize="off" placeholder="Extra guess" aria-label="Extra guess"><button id="wordBtn" class="primary"></button></form>
+            <div class="row wrap"><button id="spareBtn"></button><button id="passBtn"></button></div>
+          </div>
+          <div class="card"><div class="row between"><h3>Signals</h3><span id="leftInfo" class="muted small"></span></div><ol id="signals" class="signals"></ol><div id="tried" class="tried"></div></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div id="overBox" class="card hidden">
+          <h3 id="winner"></h3>
+          <div id="standing" class="standing"></div>
+          <div class="row wrap">
+            <button id="againBtn" class="primary">Play again</button>
+            <button id="toLobbyBtn">Change settings</button>
+          </div>
+          <p id="againWait" class="muted small">Waiting for the host to start the next game…</p>
+        </div>
+        <div class="card"><div class="row between"><h3>Scores</h3><span id="roundInfo" class="muted small"></span></div><div id="scores"></div></div>
+        <div id="pastBox" class="card"><h3>Words so far</h3><div id="past" class="past"></div></div>
+        <div class="card"><h3>Log</h3><div id="log" class="log"></div></div>
+        <button id="leaveBtn2" class="link">Leave room</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules">
+  <div class="rules-body">
+    <button id="closeRules" class="close" aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Your words:</b> you're dealt five common nouns. At the start of each round everyone secretly picks one to hide. Meanwhile the private tester tells you how strong any signal would be. (The host can let players choose their own words instead.)</li>
+      <li><b>Sending:</b> each round everyone is the sender once. The sender types single nouns. Each appears with its <b>strength</b>: how close in meaning it is to the hidden word.</li>
+      <li><b>Clear signal:</b> a signal of 95% or more ends the sending. If the sender runs out of signals or time, or stops early, the closest word nobody has heard yet is given away, so it pays to find your own clear signal.</li>
+      <li><b>Guessing:</b> everyone else writes one guess, and all guesses are shown together. You have a few extra guesses for the whole game, and can use one per hidden word to write a second answer.</li>
+      <li><b>Scoring:</b> everyone who guesses the word gets 1 point and the turn ends. If nobody does, the sender gets 1 point and sends again. Holding out scores 2 more in the second stage and 3 more in the third, then the word is shown.</li>
+      <li><b>Last round:</b> all points count double. Highest total wins; if level, most right guesses.</li>
+      <li><b>What strength means:</b> the game compares the hidden word with about 10,000 nouns, using how people use them and how they relate. The closest word is 99.8%, the 12th closest is 95%, the 100th is 82%, the 1,000th is 53%.</li>
+      <li><b>Sending well:</b> look for a word that is close to yours but sounds like something else. For "bank", <i>branch</i> says less than <i>loan</i>.</li>
+      <li><b>Not allowed:</b> the hidden word or words built on it (for "teacher": teach, schoolteacher). Plurals and British spellings count as the same word.</li>
+    </ul>
+    <p class="muted small">Word meanings come from <a href="https://github.com/commonsense/conceptnet-numberbatch" target="_blank" rel="noopener">ConceptNet Numberbatch</a> (CC BY-SA 4.0), with word lists from WordNet.</p>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="alert"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

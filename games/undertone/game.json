@@ -1,0 +1,10 @@
+{
+  "title": "Undertone",
+  "tagline": "Say it without saying it.",
+  "description": "A hidden word game for 2 to 8. The sender holds a secret word and must send other words as signals; the game shows how close in meaning each one is. Reach a strong signal without giving yourself away, or be the one who hears what they really mean. Dealt words or your own, a private tester and bots.",
+  "players": "2 to 8",
+  "minutes": "10 to 40",
+  "tags": ["Word", "Bluffing", "Deduction", "Bots"],
+  "color": "#1f4a47",
+  "order": 24
+}
