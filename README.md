@@ -27,6 +27,7 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 | Fang & Flock | `games/fangflock` | `/games/fangflock/` |
 | Glimpse | `games/glimpse` | `/games/glimpse/` |
 | Vaultword | `games/vaultword` | `/games/vaultword/` |
+| Undertone | `games/undertone` | `/games/undertone/` |
 
 ## Adding a game
 1. Copy `games/_template` to `games/<your-id>` (lowercase letters, numbers and dashes). The folder name is the game's id, URL and Socket.IO namespace.
@@ -396,3 +397,31 @@ Host options (with Escape / Points race / Warm-up / Mastermind presets):
 | Time to answer | 10, 15 or 20 seconds |
 | Wrong code (race) | Shut out, or shut out and lose a point |
 | Bots | 0 to 7, slow / steady / quick |
+
+# Undertone
+
+An original hidden word game for 2 to 8 players. Bots can fill empty seats.
+
+- **Words:** everyone is dealt five common nouns and secretly hides one per round (or picks any noun, as a host option). A private tester shows how strong a signal would be before the round starts.
+- **Sending:** once a round each, players send single nouns as signals. Everyone sees each signal's strength: how close in meaning it is to the hidden word. 95% or more ends the sending. If the sender never gets there, the closest word nobody has heard yet is given away.
+- **Guessing:** everyone else writes one guess in secret, and all are shown together. A few extra guesses per game allow a second answer, one per hidden word.
+- **Scoring:** a right guess is 1 point and ends the turn. If nobody has it, the sender scores 1, then 2, then 3 over three stages. The last round counts double.
+- **Strength** is the signal's rank among about 10,000 nouns by word-vector similarity (closest 99.8%, 12th 95%, 100th 82%, 1,000th 53%). It runs on the server from files in `games/undertone/data`, with no outside service. Those files come from ConceptNet Numberbatch (CC BY-SA 4.0); see `data/README.md` for credits and `tools/build_words.py` to rebuild them.
+- **Bots** send words that are close to the hidden word but have nearer neighbours of their own, and guess by comparing every word the game might deal against the signals, with a skill-based blur.
+
+Host options (with Classic / Quick / Full broadcast / Your own words presets):
+
+| Option | Choices |
+| --- | --- |
+| Hidden words | Everyday, mixed, ideas and double meanings, or players' own |
+| Rounds | 1, 2 or 3 |
+| Signals per stage | 3, 5 or 10 |
+| Clear signal at | 90, 95 or 98% |
+| If no signal is clear | Closest word is given away, or nothing extra |
+| Extra guesses | 0 to 3 per player |
+| Time to pick and test | 45 or 90 seconds, 3 or 5 minutes |
+| Time to send | 1, 2, 5 or 15 minutes |
+| Time to guess | 30 seconds, 1, 2 or 5 minutes |
+| Last round | Double or normal points |
+| Wrong guesses | Just wrong, or show how close they were |
+| Bots | 0 to 7, easy / normal / sharp |
