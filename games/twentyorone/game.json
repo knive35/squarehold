@@ -4,7 +4,7 @@
   "description": "A chip-betting card game. Combine your number cards with + − ÷ (and × or √ if you draw them) to land as close to 20 or to 1 as you can, then bluff your way to the pot.",
   "players": "2 to 6",
   "minutes": "15 to 30",
-  "tags": ["Betting", "Math", "Bluffing", "Cards"],
+  "tags": ["Betting", "Math", "Bluffing", "Cards", "Bots"],
   "color": "#2c6e49",
   "order": 5
 }

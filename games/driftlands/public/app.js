@@ -111,6 +111,7 @@
     $('startBtn').disabled = online < 2;
     $('startBtn').textContent = online < 2 ? 'Waiting for more players' : 'Start game';
     $('waitHost').classList.toggle('hidden', room.isHost);
+    BotLobby.render(room, socket);
   }
 
   // ---------- board geometry (same as the server) ----------

@@ -156,6 +156,7 @@
     $('startBtn').disabled = online.length < 2;
     $('startBtn').textContent = online.length < 2 ? 'Waiting for a second player' : 'Deal the cards';
     $('waitHost').classList.toggle('hidden', room.isHost);
+    BotLobby.render(room, socket);
   }
 
   // ---------- game ----------
