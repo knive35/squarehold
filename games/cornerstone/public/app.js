@@ -165,6 +165,7 @@
     $('startBtn').disabled = online < 2;
     $('startBtn').textContent = online < 2 ? 'Waiting for a second player' : 'Start game';
     $('waitHost').classList.toggle('hidden', room.isHost);
+    BotLobby.render(room, socket);
   }
 
   // ---------- game ----------

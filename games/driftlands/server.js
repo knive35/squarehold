@@ -2,6 +2,7 @@
 // Driftlands server: rooms by 4-letter code, 2 to 4 players, late arrivals watch.
 const crypto = require('crypto');
 const { Driftlands, OPTIONS } = require('./game');
+const botSeats = require('../_shared/bots');
 
 const MAX_PEOPLE = 10;
 const MAX_PLAYERS = 4;
@@ -22,8 +23,9 @@ module.exports = function attach(io) {
     const g = room.game;
     const base = {
       code: room.code,
-      people: room.people.map((p) => ({ name: p.name, online: !!p.socketId, isHost: p.id === room.hostId })),
+      people: room.people.map((p) => ({ name: p.name, online: bots.present(p), isHost: p.id === room.hostId })),
       settings: room.settings,
+      bots: bots.info(room),
       now: Date.now(),
     };
     room.people.forEach((p, i) => {
@@ -31,6 +33,7 @@ module.exports = function attach(io) {
       const seat = g ? g.idx(p.id) : -1;
       io.to(p.socketId).emit('room', { ...base, game: g ? g.state(seat) : null, me: i, seat, isHost: p.id === room.hostId });
     });
+    bots.think(room);
   }
 
   // One timer per room, set to the game's next deadline.
@@ -47,6 +50,7 @@ module.exports = function attach(io) {
     }, Math.max(0, at - Date.now()) + 20);
   }
   const changed = (room) => { broadcast(room); schedule(room); };
+  const bots = botSeats({ brain: require('./bot'), maxPlayers: MAX_PLAYERS, afterAct: changed });
 
   io.on('connection', (socket) => {
     let room = null;
@@ -73,6 +77,7 @@ module.exports = function attach(io) {
       let p = token && r.people.find((x) => x.id === token);
       if (p) p.socketId = socket.id;
       else {
+        bots.makeSpace(r);
         if (r.people.length >= MAX_PEOPLE) return fail('Room is full');
         p = { id: crypto.randomUUID(), name: cleanName(name), socketId: socket.id };
         r.people.push(p);
@@ -83,6 +88,8 @@ module.exports = function attach(io) {
       socket.emit('joined', { code: r.code, token: p.id });
       broadcast(r);
     });
+
+    bots.listen(socket, () => ({ room, me }), broadcast);
 
     socket.on('settings', (s = {}) => {
       if (!room || room.hostId !== me.id || (room.game && !room.game.finished)) return;
@@ -95,8 +102,8 @@ module.exports = function attach(io) {
     socket.on('start', () => {
       if (!room || room.hostId !== me.id) return;
       if (room.game && !room.game.finished) return;
-      const players = room.people.filter((p) => p.socketId).slice(0, MAX_PLAYERS);
-      if (players.length < 2) return fail('Need at least 2 players online');
+      const players = bots.seated(room);
+      if (players.length < 2) return fail('Need at least 2 players: invite friends or add bots');
       room.game = new Driftlands(players.map((p) => ({ id: p.id, name: p.name })), room.settings);
       room.game.touch(Date.now());
       changed(room);
@@ -145,7 +152,7 @@ module.exports = function attach(io) {
       if (r.people.every((p) => !p.socketId)) {
         clearTimeout(r.reaper);
         r.reaper = setTimeout(() => {
-          if (r.people.every((p) => !p.socketId)) { clearTimeout(r.timer); rooms.delete(r.code); }
+          if (r.people.every((p) => !p.socketId)) { clearTimeout(r.timer); bots.stop(r); rooms.delete(r.code); }
         }, 10 * 60 * 1000);
       }
       broadcast(r);

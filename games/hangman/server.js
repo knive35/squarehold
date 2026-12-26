@@ -2,6 +2,7 @@
 // Hangman Duel server: rooms by 4-letter code. First two people are the players, others watch.
 const crypto = require('crypto');
 const { HangmanDuel } = require('./game');
+const botSeats = require('../_shared/bots');
 const { isWord } = require('./words');
 
 const MAX_PEOPLE = 8;
@@ -22,8 +23,9 @@ module.exports = function attach(io) {
     const g = room.game;
     const base = {
       code: room.code,
-      people: room.people.map((p, i) => ({ name: p.name, online: !!p.socketId, seat: i < 2 ? i : null, isHost: p.id === room.hostId })),
+      people: room.people.map((p, i) => ({ name: p.name, online: bots.present(p), seat: i < 2 ? i : null, isHost: p.id === room.hostId })),
       settings: room.settings,
+      bots: bots.info(room),
       wins: room.wins,
     };
     room.people.forEach((p, i) => {
@@ -31,7 +33,17 @@ module.exports = function attach(io) {
       const seat = g ? g.idx(p.id) : -1;
       io.to(p.socketId).emit('room', { ...base, game: g ? g.state(seat) : null, me: i, seat, isHost: p.id === room.hostId });
     });
+    bots.think(room);
   }
+
+  // A finished game goes on the room's win tally, whoever made the last move.
+  function finishMove(room) {
+    const g = room.game;
+    if (g.finished && g.winner !== null) room.wins[room.people.findIndex((p) => p.id === g.players[g.winner].id)]++;
+    broadcast(room);
+  }
+  function freshSeats(room) { room.wins = [0, 0]; room.blackSeat = 0; room.played = 0; }
+  const bots = botSeats({ brain: require('./bot'), maxPlayers: 2, afterAct: finishMove, onSeatsChanged: freshSeats });
 
   function startGame(room) {
     const [a, b] = room.people;
@@ -63,6 +75,7 @@ module.exports = function attach(io) {
       let p = token && r.people.find((x) => x.id === token);
       if (p) p.socketId = socket.id;
       else {
+        bots.makeSpace(r);
         if (r.people.length >= MAX_PEOPLE) return fail('Room is full');
         p = { id: crypto.randomUUID(), name: cleanName(name), socketId: socket.id };
         r.people.push(p);
@@ -74,6 +87,8 @@ module.exports = function attach(io) {
       broadcast(r);
     });
 
+    bots.listen(socket, () => ({ room, me }), broadcast);
+
     socket.on('settings', ({ length, lives } = {}) => {
       if (!room || room.hostId !== me.id || (room.game && !room.game.finished)) return;
       if (Number.isInteger(length) && length >= 4 && length <= 10) room.settings.length = length;
@@ -84,7 +99,7 @@ module.exports = function attach(io) {
     socket.on('start', () => {
       if (!room || room.hostId !== me.id) return;
       if (room.game && !room.game.finished) return;
-      if (room.people.length < 2) return fail('Need a second player');
+      if (room.people.length < 2) return fail('Need a second player: invite a friend or add a bot');
       if (room.played) room.blackSeat = 1 - room.blackSeat; // swap who guesses first each new game
       room.played++;
       startGame(room);
@@ -96,8 +111,7 @@ module.exports = function attach(io) {
       const g = room.game;
       const err = fn(g, msg);
       if (err) return fail(err);
-      if (g.finished && g.winner !== null) room.wins[g.winner]++;
-      broadcast(room);
+      finishMove(room);
     };
     socket.on('setWord', act((g, { word }) => g.setWord(me.id, word)));
     socket.on('clearWord', act((g) => g.clearWord(me.id)));
@@ -108,8 +122,7 @@ module.exports = function attach(io) {
       const g = room.game;
       const err = g.resign(me.id);
       if (err) return fail(err);
-      room.wins[g.winner]++;
-      broadcast(room);
+      finishMove(room);
     });
 
     // Host returns everyone to the lobby after a game to change settings.
@@ -129,7 +142,7 @@ module.exports = function attach(io) {
       const midGame = r.game && !r.game.finished && seated;
       if (explicit && !midGame) {
         r.people = r.people.filter((p) => p !== me);
-        if (seated) { r.game = null; r.wins = [0, 0]; r.blackSeat = 0; r.played = 0; }
+        if (seated) { r.game = null; freshSeats(r); }
       } else {
         me.socketId = null;
       }
@@ -141,7 +154,7 @@ module.exports = function attach(io) {
       room = null; me = null;
       if (r.people.every((p) => !p.socketId)) {
         clearTimeout(r.reaper);
-        r.reaper = setTimeout(() => { if (r.people.every((p) => !p.socketId)) rooms.delete(r.code); }, 10 * 60 * 1000);
+        r.reaper = setTimeout(() => { if (r.people.every((p) => !p.socketId)) { bots.stop(r); rooms.delete(r.code); } }, 10 * 60 * 1000);
       }
       broadcast(r);
     }

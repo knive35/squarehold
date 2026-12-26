@@ -36,7 +36,7 @@
     <div class="row"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
     <h3>People</h3>
     <ul id="lobbyPeople" class="people"></ul>
-    <p class="muted small">The first two people play. Anyone else can watch.</p>
+    <p class="muted small">The first two people play. Anyone else can watch. No one around? Add a bot.</p>
     <div id="hostSettings" class="settings">
       <label>With three pieces left
         <select id="flySel"><option value="1">Fly anywhere (standard)</option><option value="0">Keep sliding</option></select>
@@ -96,6 +96,7 @@
 
 <div id="toast" class="toast hidden"></div>
 <script src="/socket.io/socket.io.js"></script>
+<script src="/bots.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

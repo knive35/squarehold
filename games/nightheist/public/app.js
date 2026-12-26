@@ -192,6 +192,7 @@
     $('startBtn').disabled = online < 3;
     $('startBtn').textContent = online < 3 ? 'Waiting for 3 players' : 'Start the heist';
     $('waitHost').classList.toggle('hidden', room.isHost);
+    BotLobby.render(room, socket);
   }
 
   // ---------- game ----------

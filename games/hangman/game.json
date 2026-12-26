@@ -4,7 +4,7 @@
   "description": "Pick a word length, each hide a real English word, then take turns guessing letters of your rival's word. Solve theirs before you run out of lives.",
   "players": "2",
   "minutes": "5 to 10",
-  "tags": ["Word", "Classic", "Turn-based"],
+  "tags": ["Word", "Classic", "Turn-based", "Bots"],
   "color": "#5b4bd6",
   "order": 6
 }
