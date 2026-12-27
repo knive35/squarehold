@@ -4,9 +4,12 @@ const http = require('http');
 const express = require('express');
 const { Server } = require('socket.io');
 const { loadGames } = require('./games/registry');
+const { loadChangelog } = require('./hub/changelog');
+const { version } = require('./package.json');
 
 const PORT = process.env.PORT || 3000;
 const games = loadGames();
+const changelog = loadChangelog();
 
 const app = express();
 const server = http.createServer(app);
@@ -24,6 +27,9 @@ app.get('/api/games', (_req, res) => {
   res.json(games.map(({ publicDir, attach, ...pub }) => pub));
 });
 
+app.get('/api/version', (_req, res) => res.json({ version }));
+app.get('/api/changelog', (_req, res) => res.json(changelog));
+
 for (const g of games) {
   if (g.publicDir) app.use(`/games/${g.id}`, express.static(g.publicDir));
   // Each game gets its own Socket.IO namespace: io('/<id>') on the client.
@@ -33,6 +39,6 @@ for (const g of games) {
 app.use(express.static(path.join(__dirname, 'hub', 'public')));
 
 server.listen(PORT, () => {
-  console.log(`Game hub on http://localhost:${PORT}`);
+  console.log(`Game hub ${version} on http://localhost:${PORT}`);
   for (const g of games) console.log(`  ${g.title}: http://localhost:${PORT}${g.url}`);
 });

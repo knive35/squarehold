@@ -59,6 +59,16 @@ Puzzles are single-player. The gallery shows them as one **Puzzles** card, which
 | Eight Queens | `games/queens` | `/games/queens/` |
 | Shikaku | `games/shikaku` | `/games/shikaku/` |
 
+## Releases
+The version lives in `package.json`, and [CHANGELOG.md](CHANGELOG.md) says what each release changed. The gallery footer shows the version, and `/changelog/` lists every release. Every pull request that changes the site is one release:
+1. Run `npm version <minor|patch|major> --no-git-tag-version`.
+   - **minor** (1.29.0 to 1.30.0): a new game, puzzle or feature.
+   - **patch** (1.29.0 to 1.29.1): fixes and small polish only.
+   - **major** (1.29.0 to 2.0.0): a big change to the whole site.
+2. Add the release at the top of `CHANGELOG.md`, as `## 1.30.0 - 2026-12-31 - Title` with a bullet for each change, written for players.
+
+`npm test` fails if the two don't match. When the pull request is merged, `.github/workflows/release.yml` creates the matching `v1.30.0` tag and GitHub release.
+
 # Squarehold
 
 An online multiplayer territory game for 2 to 6 players. Grow your land one piece at a time, never touch a rival, and finish with the largest solid square.
