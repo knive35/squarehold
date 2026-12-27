@@ -2,6 +2,7 @@
 // Squarehold server logic. Attached by the hub to its own Socket.IO namespace.
 const crypto = require('crypto');
 const { Game } = require('./game');
+const botSeats = require('../_shared/bots');
 
 const TURN_SECONDS = 90;
 const MAX_PLAYERS = 6;
@@ -25,10 +26,11 @@ module.exports = function attach(io) {
     return {
       code: room.code,
       hostId: room.hostId,
-      players: room.players.map((p) => ({ id: p.id, name: p.name, online: !!p.socketId })),
+      players: room.players.map((p) => ({ id: p.id, name: p.name, online: bots.present(p) })),
       settings: room.settings,
       game: room.game ? room.game.state() : null,
       turnEndsAt: room.turnEndsAt,
+      bots: bots.info(room),
     };
   }
 
@@ -41,6 +43,7 @@ module.exports = function attach(io) {
       const meIdx = room.players.indexOf(p);
       io.to(p.socketId).emit('room', { ...safe, hostId: undefined, me: meIdx, isHost: p.id === room.hostId });
     }
+    bots.think(room);
   }
 
   function resetTimer(room) {
@@ -64,6 +67,8 @@ module.exports = function attach(io) {
     resetTimer(room);
     broadcast(room);
   }
+
+  const bots = botSeats({ brain: require('./bot'), maxPlayers: MAX_PLAYERS, list: 'players', afterAct: afterMove });
 
   io.on('connection', (socket) => {
     let room = null;
@@ -93,6 +98,7 @@ module.exports = function attach(io) {
         p.socketId = socket.id;
       } else {
         if (r.game) return fail('That game has already started');
+        bots.makeSpace(r);
         if (r.players.length >= MAX_PLAYERS) return fail('Room is full');
         p = { id: crypto.randomUUID(), name: cleanName(name), socketId: socket.id };
         r.players.push(p);
@@ -102,6 +108,8 @@ module.exports = function attach(io) {
       socket.emit('joined', { code: r.code, token: p.id });
       broadcast(r);
     });
+
+    bots.listen(socket, () => ({ room, me: player }), broadcast);
 
     socket.on('settings', ({ size, rounds }) => {
       if (!room || room.hostId !== player.id || room.game) return;
@@ -154,7 +162,8 @@ module.exports = function attach(io) {
       const r = room;
       if (!r.game && explicit) {
         r.players = r.players.filter((p) => p !== player);
-        if (r.hostId === player.id && r.players[0]) r.hostId = r.players[0].id;
+        const next = r.players.find((p) => p.socketId);
+        if (r.hostId === player.id && next) r.hostId = next.id;
       } else {
         player.socketId = null;
         const online = r.players.find((p) => p.socketId);
@@ -166,7 +175,7 @@ module.exports = function attach(io) {
         // Keep empty rooms briefly so people can reconnect.
         clearTimeout(r.reaper);
         r.reaper = setTimeout(() => {
-          if (r.players.every((p) => !p.socketId)) { clearTimeout(r.timer); rooms.delete(r.code); }
+          if (r.players.every((p) => !p.socketId)) { clearTimeout(r.timer); bots.stop(r); rooms.delete(r.code); }
         }, 10 * 60 * 1000);
       }
       broadcast(r);

@@ -38,6 +38,12 @@ A small hub of original online multiplayer browser games. The home page (`/`) is
 
 Folders starting with `_` (like the template) are ignored.
 
+## Bots
+Every multiplayer game has bots. Newer games create them inside `game.js` from a lobby setting. The others share `games/_shared/bots.js`, where a bot sits in the room like a person:
+- The host uses **Add bot**, **Remove bot** and **Bot skill** (Easy, Normal, Hard) in the lobby (`hub/public/bots.js`). A friend who joins a full lobby takes a bot's seat.
+- Each game's `bot.js` exports `pending(game, id, level)` (is there a decision to make, and how long to think) and `act(game, id, level, now)` (make it). Bots only use what a player in their seat could know, and they pause while nobody is connected.
+- `games/_shared/test/bots.test.js` plays full bot games at every skill, then a person against bots through each server.
+
 ## Adding a puzzle
 Puzzles are single-player. The gallery shows them as one **Puzzles** card, which opens `/puzzles/` (`hub/public/puzzles/`) where every puzzle is listed.
 1. Create `games/<id>/` with a `game.json` that has `"kind": "puzzle"` (players is shown as written, e.g. `"Solo"`).

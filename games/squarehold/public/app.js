@@ -124,6 +124,7 @@
     $('waitHost').classList.toggle('hidden', room.isHost);
     $('sizeSel').value = room.settings.size;
     $('roundsSel').value = room.settings.rounds;
+    BotLobby.render(room, socket);
   }
 
   // ---------- game ----------

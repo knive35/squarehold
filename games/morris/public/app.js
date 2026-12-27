@@ -113,6 +113,7 @@
     $('startBtn').disabled = room.people.length < 2;
     $('startBtn').textContent = room.people.length < 2 ? 'Waiting for a second player' : 'Start game';
     $('waitHost').classList.toggle('hidden', room.isHost);
+    BotLobby.render(room, socket);
   }
 
   // ---------- board geometry (same numbering as the server) ----------

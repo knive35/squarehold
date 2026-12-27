@@ -4,7 +4,7 @@
   "description": "Grow your territory one tile at a time, never touch a rival, grab special squares, and finish with the largest solid square.",
   "players": "2 to 6",
   "minutes": "15 to 25",
-  "tags": ["Strategy", "Territory", "Turn-based"],
+  "tags": ["Strategy", "Territory", "Turn-based", "Bots"],
   "color": "#2f9e55",
   "order": 1
 }

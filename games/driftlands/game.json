@@ -4,7 +4,7 @@
   "description": "Build camps and paths across a drifting hex island, collect reed, clay, fruit, salt and copper when the dice call your tiles, trade with rivals, and steer the storm onto the leader.",
   "players": "2 to 4",
   "minutes": "30 to 60",
-  "tags": ["Strategy", "Trading", "Dice", "Building"],
+  "tags": ["Strategy", "Trading", "Dice", "Building", "Bots"],
   "color": "#2a9d8f",
   "order": 8
 }
