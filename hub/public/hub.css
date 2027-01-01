@@ -53,3 +53,11 @@ a.card:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
 .nav a { color: inherit; text-decoration: none; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
 .nav a:hover { border-color: var(--muted); }
 footer { text-align: center; padding: 24px; font-size: 14px; }
+footer a { color: inherit; }
+
+.releases { max-width: 720px; margin-top: 28px; }
+.release { padding: 18px 0; border-top: 1px solid var(--line); }
+.release h2 { margin: 6px 0; font-size: 20px; }
+.release ul { margin: 0; padding-left: 20px; line-height: 1.5; }
+.release .when { margin: 0; font-size: 14px; }
+.release .chip { color: var(--ink); font-weight: 600; margin-right: 4px; }
