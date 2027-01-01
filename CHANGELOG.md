@@ -4,10 +4,11 @@ What changed in each release of the Game Gallery, newest first. The site shows t
 
 Releases up to 1.28.0 were numbered afterwards from the merged pull requests.
 
-## 1.29.0 - 2026-12-27 - Release numbers
+## 1.29.0 - 2027-01-01 - Release numbers and icon
 
 - Every release now has a number, shown at the bottom of the gallery.
 - A What's new page lists what changed in each release.
+- The gallery has its own icon in browser tabs and on phone home screens. (#31)
 
 ## 1.28.0 - 2026-12-27 - Bots in every game
 
