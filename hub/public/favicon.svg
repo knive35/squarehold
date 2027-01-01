@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Source for favicon.ico (16, 32, 48) and apple-touch-icon.png (180, square corners). -->
+  <rect width="64" height="64" rx="12" fill="#fffdf8"/>
+  <circle cx="18" cy="18" r="13.500" fill="#1e1b16"/>
+  <rect x="33.500" y="4.500" width="26" height="26" rx="4" fill="#2f9e55"/>
+  <path d="M18 33 31 46 18 59 5 46Z" fill="#d64545" stroke="#d64545" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46.500 33 58 39.500V52.500L46.500 59 35 52.500V39.500Z" fill="#3b6fd6" stroke="#3b6fd6" stroke-width="2" stroke-linejoin="round"/>
+</svg>
